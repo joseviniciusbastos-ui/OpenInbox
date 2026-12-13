@@ -24,6 +24,8 @@ export const loginSchema = z.object({
   password: z.string().min(1).max(256),
 });
 
+export const siriusLoginSchema = z.object({ accessToken: z.string().trim().min(20).max(4096) });
+
 export const totpSchema = z.object({ code: z.string().trim().min(6).max(20) });
 
 export const recoverSchema = z.object({

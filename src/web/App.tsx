@@ -7,6 +7,7 @@ import { Button } from './components/ui/button';
 import { SetupPage } from './pages/setup/SetupPage';
 import { LoginPage } from './pages/auth/LoginPage';
 import { RecoverPage } from './pages/auth/RecoverPage';
+import { SsoPage } from './pages/auth/SsoPage';
 import { TwoFactorPage } from './pages/auth/TwoFactorPage';
 import { ChangePasswordPage } from './pages/auth/ChangePasswordPage';
 import { AppShell } from './components/layout/AppShell';
@@ -39,6 +40,7 @@ export function App() {
     return (
       <Routes>
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/sso" element={<SsoPage />} />
         <Route path="/recover" element={<RecoverPage />} />
         <Route path="*" element={<Navigate to={`/login${location.pathname !== '/' ? `?next=${encodeURIComponent(location.pathname + location.search)}` : ''}`} replace />} />
       </Routes>

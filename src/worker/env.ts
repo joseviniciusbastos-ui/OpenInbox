@@ -13,6 +13,10 @@ export interface Env {
   MAILJET_API_BASE?: string;
   GITHUB_API_BASE?: string;
   WORKER_NAME?: string;
+  // Login único do Sirius (13/12/2026): o mesmo Supabase do painel. A chave "publishable" é pública por desenho
+  // (a mesma que o painel serve em config.js); quem protege os dados é o próprio Supabase.
+  SUPABASE_URL?: string;
+  SUPABASE_ANON_KEY?: string;
 }
 
 declare global {

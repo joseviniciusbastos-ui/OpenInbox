@@ -12,6 +12,8 @@ export interface Session {
   version: string;
   storageMode: 'text' | 'r2';
   remoteImages: 'block' | 'allow';
+  // Login único do Sirius (mesmo Supabase do painel). null = não configurado.
+  sirius?: { url: string; anonKey: string } | null;
   user: (SessionUser & { mfaPending: boolean }) | null;
 }
 

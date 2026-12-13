@@ -27,6 +27,12 @@
     // Every minute: due tasks (scheduled sends, snoozes, retries). Daily: maintenance.
     "crons": ["* * * * *", "17 3 * * *"]
   },
+  // Login único do Sirius (13/12/2026): o mesmo Supabase do painel. Os dois valores são públicos por desenho
+  // (o painel os serve em config.js). NUNCA coloque aqui a chave de serviço do Supabase.
+  "vars": {
+    "SUPABASE_URL": "https://vunvjzacxnkwzshgjgfr.supabase.co",
+    "SUPABASE_ANON_KEY": "sb_publishable_-RAdrZkxQB4ncLzGTJqzfQ_HkoolYyF"
+  },
   "observability": {
     "enabled": true
   },

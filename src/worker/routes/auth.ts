@@ -2,7 +2,7 @@
 import { Hono } from 'hono';
 import type { AppBindings } from '../types';
 import { body } from '../lib/validate';
-import { loginSchema, recoverSchema, totpSchema } from '../../shared/schemas';
+import { loginSchema, recoverSchema, siriusLoginSchema, totpSchema } from '../../shared/schemas';
 import { isSetupComplete, loadSettings } from '../db/settings';
 import { first } from '../db/db';
 import { createSession, destroySession, ensureCsrfCookie } from '../auth/session';
@@ -15,6 +15,7 @@ import { HttpError, unauthorized } from '../lib/errors';
 import { parseJson } from '../lib/json';
 import { changePassword, invalidLogin, ownerUser, touchLogin, type UserRow } from '../services/users';
 import { audit } from '../services/audit';
+import { siriusPublicConfig, verifySiriusToken } from '../services/sirius-sso';
 
 export const auth = new Hono<AppBindings>();
 
@@ -30,6 +31,7 @@ auth.get('/session', async (c) => {
     version: __APP_VERSION__,
     storageMode: settings.storageMode,
     remoteImages: settings.remoteImages,
+    sirius: siriusPublicConfig(c.env),
     user: user && session ? { ...user, mfaPending: session.mfaPending } : null,
   });
 });
@@ -65,6 +67,29 @@ auth.post('/login', async (c) => {
     await audit(c.env.DB, { userId: user.id, action: 'auth.login', ip });
   }
   return c.json({ ok: true, mfaRequired: mfa, mustChangePassword: !!user.must_change_password });
+});
+
+// Login único do Sirius: o token do Supabase do painel vira sessão aqui, mas só se o dono já criou a
+// caixa dessa pessoa. Sem caixa, nada de entrar (e fica registrado).
+auth.post('/sirius', async (c) => {
+  const { accessToken } = await body(c, siriusLoginSchema);
+  const ip = clientIp(c);
+  await assertNotLimited(c.env.DB, clientIpKey('sirius', ip), LOGIN_PER_IP);
+  const who = await verifySiriusToken(c.env, accessToken);
+  if (!who) {
+    await recordFailure(c.env.DB, clientIpKey('sirius', ip), LOGIN_PER_IP);
+    throw new HttpError(401, 'sirius_invalid', 'Não foi possível confirmar o seu login do Sirius. Entre de novo pelo painel.');
+  }
+  const user = await first<UserRow>(c.env.DB, 'SELECT * FROM users WHERE email = ?', who.email);
+  if (!user || user.status !== 'active') {
+    await audit(c.env.DB, { userId: user?.id ?? null, action: 'auth.sirius_denied', details: { email: who.email }, ip });
+    throw new HttpError(403, 'no_mailbox', 'Você ainda não tem caixa de e-mail liberada. Peça ao dono do Sirius.');
+  }
+  await createSession(c, user.id, false);
+  await touchLogin(c.env.DB, user.id);
+  await rememberLogin(c.env.DB, user.id, ip);
+  await audit(c.env.DB, { userId: user.id, action: 'auth.login', details: { sso: 'sirius' }, ip });
+  return c.json({ ok: true });
 });
 
 auth.post('/2fa', async (c) => {
