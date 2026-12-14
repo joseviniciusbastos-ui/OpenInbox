@@ -15,7 +15,7 @@ import { HttpError, unauthorized } from '../lib/errors';
 import { parseJson } from '../lib/json';
 import { changePassword, invalidLogin, ownerUser, touchLogin, type UserRow } from '../services/users';
 import { audit } from '../services/audit';
-import { siriusPublicConfig, verifySiriusToken } from '../services/sirius-sso';
+import { provisionSiriusUser, siriusPublicConfig, verifySiriusToken } from '../services/sirius-sso';
 
 export const auth = new Hono<AppBindings>();
 
@@ -81,7 +81,9 @@ auth.post('/sirius', async (c) => {
     throw new HttpError(401, 'sirius_invalid', 'Não foi possível confirmar o seu login do Sirius. Entre de novo pelo painel.');
   }
   // Entra pela caixa que o dono liberou para esta pessoa no painel, e não pelo e-mail do login (Gmail, por exemplo).
-  const user = who.caixa ? await first<UserRow>(c.env.DB, 'SELECT * FROM users WHERE email = ?', who.caixa) : null;
+  let user = who.caixa ? await first<UserRow>(c.env.DB, 'SELECT * FROM users WHERE email = ?', who.caixa) : null;
+  // Caixa liberada no painel e ainda sem conta aqui: cria no primeiro acesso.
+  if (!user && who.caixa && (await provisionSiriusUser(c.env, who, ip))) user = await first<UserRow>(c.env.DB, 'SELECT * FROM users WHERE email = ?', who.caixa);
   if (!user || user.status !== 'active') {
     await audit(c.env.DB, { userId: user?.id ?? null, action: 'auth.sirius_denied', details: { email: who.email, caixa: who.caixa }, ip });
     throw new HttpError(403, 'no_mailbox', 'Você ainda não tem caixa de e-mail liberada. Peça ao dono do Sirius.');

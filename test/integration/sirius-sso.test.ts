@@ -7,7 +7,7 @@ import { useFakeApis } from '../helpers/fake';
 const SB = { SUPABASE_URL: 'https://sb.sirius.test', SUPABASE_ANON_KEY: 'sb_publishable_teste' };
 
 // Supabase de mentira: cada token conhece um usuário (ou nenhum).
-function fakeSupabase(users: Record<string, object>, caixas: Record<string, string | null> = {}) {
+function fakeSupabase(users: Record<string, object>, caixas: Record<string, string | null> = {}, papel = 'interage') {
   const calls: { apikey: string | null; auth: string | null }[] = [];
   // Já existe um fetch simulado (Cloudflare e provedores de mentira): o do Supabase vai na frente dele.
   const previous = (globalThis.fetch as unknown as { getMockImplementation?: () => typeof fetch | undefined }).getMockImplementation?.() ?? globalThis.fetch;
@@ -23,7 +23,7 @@ function fakeSupabase(users: Record<string, object>, caixas: Record<string, stri
       const id = new URL(req.url).searchParams.get('user_id')?.replace('eq.', '') ?? '';
       const u = users[(req.headers.get('authorization') ?? '').replace('Bearer ', '')] as { id?: string } | undefined;
       if (!u || u.id !== id || req.headers.get('apikey') !== 'sb_publishable_teste') return Response.json([], { status: 200 });
-      return Response.json(caixas[id] ? [{ caixa_email: caixas[id] }] : []);
+      return Response.json(caixas[id] ? [{ caixa_email: caixas[id], papel }] : []);
     }
     return previous(input as RequestInfo, init);
   });
@@ -99,6 +99,41 @@ describe('sirius sso', () => {
     expect(res.status).toBe(403);
     const log = await env.DB.prepare("SELECT details FROM audit_log WHERE action = 'auth.sirius_denied'").first<{ details: string }>();
     expect(JSON.parse(log!.details)).toEqual({ email: 'dono@gmail.com', caixa: 'fantasma@siriusnode.com.br' });
+  });
+
+  it('caixa liberada sem conta no e-mail é criada no primeiro acesso (dono vira administrador)', async () => {
+    fakeSupabase({ [TOKEN]: confirmed('dono@gmail.com') }, { [ID]: 'novo.dono@example.com' }, 'dono');
+    const c = new Client(SB);
+    await c.init();
+    const res = await c.request('POST', '/api/auth/sirius', { accessToken: TOKEN });
+    expect(res.status).toBe(200);
+    const u = await env.DB.prepare("SELECT id, role, must_change_password FROM users WHERE email = 'novo.dono@example.com'").first<{ id: number; role: string; must_change_password: number }>();
+    expect(u?.role).toBe('admin');
+    expect(u?.must_change_password).toBe(0);
+    const mb = await env.DB.prepare("SELECT m.kind FROM mailboxes m JOIN mailbox_members x ON x.mailbox_id = m.id WHERE m.address = 'novo.dono@example.com' AND x.user_id = ?").bind(u!.id).first<{ kind: string }>();
+    expect(mb?.kind).toBe('personal');
+  });
+
+  it('quem não é dono nasce como membro; segundo acesso não cria de novo', async () => {
+    fakeSupabase({ [TOKEN]: confirmed('colega@gmail.com') }, { [ID]: 'colega@example.com' }, 'interage');
+    for (let i = 0; i < 2; i++) {
+      const c = new Client(SB);
+      await c.init();
+      expect((await c.request('POST', '/api/auth/sirius', { accessToken: TOKEN })).status).toBe(200);
+    }
+    const rows = await env.DB.prepare("SELECT role FROM users WHERE email = 'colega@example.com'").all<{ role: string }>();
+    expect(rows.results.map((r) => r.role)).toEqual(['member']);
+  });
+
+  it('caixa já usada como alias de outra caixa não é criada', async () => {
+    const adm = new Client(SB);
+    await adm.init();
+    fakeSupabase({ [TOKEN]: confirmed('x@gmail.com') }, { [ID]: 'admin@example.com' }, 'interage');
+    // admin@example.com já é caixa: entra nela (conta existente), sem duplicar.
+    const res = await adm.request('POST', '/api/auth/sirius', { accessToken: TOKEN });
+    expect(res.status).toBe(200);
+    const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE email = 'admin@example.com'").first<{ n: number }>();
+    expect(n?.n).toBe(1);
   });
 
   it('recusa usuário desativado', async () => {
