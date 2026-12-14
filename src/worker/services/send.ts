@@ -291,7 +291,7 @@ export async function retryMessage(env: Env, user: SessionUser | null, id: numbe
   return deliver(env, await loadSettings(db), id);
 }
 
-async function providerCandidates(db: D1Database, fromDomain: string): Promise<ProviderRow[]> {
+export async function providerCandidates(db: D1Database, fromDomain: string): Promise<ProviderRow[]> {
   const domain = await first<{ id: number; provider_id: number | null }>(db, 'SELECT id, provider_id FROM domains WHERE name = ?', fromDomain);
   if (!domain) throw new HttpError(409, 'unknown_domain', `${fromDomain} is not a connected domain.`);
   const rows = await all<ProviderRow & { pd_status: string | null }>(

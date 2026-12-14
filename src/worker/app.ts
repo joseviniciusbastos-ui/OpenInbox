@@ -11,6 +11,7 @@ import { ProviderError } from './providers/types';
 import { logError } from './lib/log';
 import { isSetupComplete, loadSettings } from './db/settings';
 import { loadSession } from './auth/session';
+import { siriusAviso } from './routes/sirius-aviso';
 import { csrfProtection, requireAdmin, requireUser } from './auth/middleware';
 import { setup } from './routes/setup';
 import { auth } from './routes/auth';
@@ -87,6 +88,7 @@ app.use('*', async (c, next) => {
 
 app.route('/setup', setup);
 app.route('/auth', auth);
+app.route('/sirius/aviso-caixa', siriusAviso);
 app.route('/webhooks', webhooks);
 app.route('/bimi', bimi);
 
