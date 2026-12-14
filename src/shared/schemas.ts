@@ -198,3 +198,12 @@ export const noteSchema = z.object({ body: z.string().trim().min(1).max(5000) })
 export const blockSchema = z.object({ pattern: z.string().trim().min(3).max(254), mailboxId: id.nullable().optional() });
 export const destinationSchema = z.object({ email: z.string().trim().email().max(254) });
 export const trustedSenderSchema = z.object({ pattern: z.string().trim().min(3).max(254) });
+
+// Modelo de texto (resposta pronta). O HTML é o do editor e é limpo de novo quando entra no editor.
+export const modeloSchema = z.object({
+  name: z.string().trim().min(1).max(80),
+  subject: z.string().trim().max(200).default(''),
+  html: z.string().max(100_000).default(''),
+  shared: z.boolean().default(false),
+});
+

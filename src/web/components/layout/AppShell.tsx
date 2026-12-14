@@ -72,9 +72,9 @@ export function AppShell() {
   );
 
   const themes: { value: Theme; label: string; Icon: typeof Sun }[] = [
-    { value: 'light', label: 'Light', Icon: Sun },
-    { value: 'dark', label: 'Dark', Icon: Moon },
-    { value: 'system', label: 'System', Icon: Monitor },
+    { value: 'light', label: 'Claro', Icon: Sun },
+    { value: 'dark', label: 'Noturno', Icon: Moon },
+    { value: 'system', label: 'Automático', Icon: Monitor },
   ];
 
   return (
@@ -85,8 +85,8 @@ export function AppShell() {
           <span className="hidden truncate text-sm font-semibold tracking-[-0.01em] md:inline">{brandName(session?.instanceName)}</span>
         </NavLink>
         <nav className="flex items-center gap-0.5">
-          {nav('/mail', 'Mail', Inbox)}
-          {isAdmin && nav('/admin', 'Admin', LayoutGrid)}
+          {nav('/mail', 'E-mail', Inbox)}
+          {isAdmin && nav('/admin', 'Administração', LayoutGrid)}
         </nav>
         <div className="flex-1" />
         <button
@@ -95,13 +95,13 @@ export function AppShell() {
           className="hidden h-[30px] w-60 items-center gap-2 rounded-lg border border-border bg-surface pr-1.5 pl-2.5 text-[12.5px] text-faint transition-colors hover:border-border-strong hover:text-muted sm:flex"
         >
           <Command className="h-3.5 w-3.5" />
-          <span className="flex-1 text-left">Jump to…</span>
+          <span className="flex-1 text-left">Ir para…</span>
           <Kbd>{isMac ? '⌘K' : 'Ctrl K'}</Kbd>
         </button>
         <Menu
           className="w-[264px]"
           trigger={({ onClick, open }) => (
-            <button type="button" onClick={onClick} className={cn('rounded-full transition-shadow', open && 'ring-2 ring-[var(--ring)] ring-offset-2 ring-offset-bg')} aria-label="Account menu">
+            <button type="button" onClick={onClick} className={cn('rounded-full transition-shadow', open && 'ring-2 ring-[var(--ring)] ring-offset-2 ring-offset-bg')} aria-label="Menu da conta">
               <Avatar name={user?.name ?? ''} address={user?.email ?? ''} size={30} />
             </button>
           )}
@@ -115,16 +115,16 @@ export function AppShell() {
           </div>
           <MenuSeparator />
           <MenuItem icon={<UserRound />} onClick={() => navigate('/settings/profile')}>
-            Account
+            Conta
           </MenuItem>
           <MenuItem icon={<Settings />} onClick={() => navigate('/settings/signature')}>
-            Mail settings
+            Configurações do e-mail
           </MenuItem>
           <MenuItem icon={<Keyboard />} onClick={() => setHelp(true)} hint={<Kbd>?</Kbd>}>
-            Keyboard shortcuts
+            Atalhos de teclado
           </MenuItem>
           <MenuSeparator />
-          <MenuLabel>Theme</MenuLabel>
+          <MenuLabel>Tema</MenuLabel>
           {themes.map(({ value, label, Icon }) => (
             <MenuItem key={value} icon={<Icon />} onClick={() => setTheme(value)} checked={theme === value}>
               {label}
@@ -132,7 +132,7 @@ export function AppShell() {
           ))}
           <MenuSeparator />
           <MenuItem icon={<LogOut />} onClick={signOut}>
-            Sign out
+            Sair
           </MenuItem>
           <div className="px-2 pt-1.5 pb-1 text-[11px] text-faint">OpenInbox {session?.version}</div>
         </Menu>
@@ -142,7 +142,7 @@ export function AppShell() {
       </main>
 
       {palette && <CommandPalette onClose={() => setPalette(false)} />}
-      <Dialog open={help} onClose={() => setHelp(false)} title="Keyboard shortcuts" size="lg">
+      <Dialog open={help} onClose={() => setHelp(false)} title="Atalhos de teclado" size="lg">
         <div className="grid gap-x-9 sm:grid-cols-2">
           {SHORTCUTS.map(([keys, label]) => (
             <div key={label} className="flex min-h-[38px] items-center justify-between gap-3 border-b border-border py-1.5 text-[13px]">

@@ -5,10 +5,10 @@ import { AppearanceSettings, DevicesSettings, ProfileSettings, SecuritySettings 
 import { MAIL_SECTIONS, MailboxSettings, type MailSection } from './MailboxSettings';
 
 const ACCOUNT = [
-  { to: 'profile', label: 'Profile', Icon: UserRound, element: <ProfileSettings /> },
-  { to: 'appearance', label: 'Appearance', Icon: Palette, element: <AppearanceSettings /> },
-  { to: 'security', label: 'Security', Icon: ShieldCheck, element: <SecuritySettings /> },
-  { to: 'devices', label: 'Devices', Icon: MonitorSmartphone, element: <DevicesSettings /> },
+  { to: 'profile', label: 'Perfil', Icon: UserRound, element: <ProfileSettings /> },
+  { to: 'appearance', label: 'Aparência', Icon: Palette, element: <AppearanceSettings /> },
+  { to: 'security', label: 'Segurança', Icon: ShieldCheck, element: <SecuritySettings /> },
+  { to: 'devices', label: 'Dispositivos', Icon: MonitorSmartphone, element: <DevicesSettings /> },
 ];
 
 const MAIL_ICONS: Record<MailSection, typeof UserRound> = {
@@ -43,9 +43,9 @@ export default function SettingsPage() {
     <div className="flex h-full min-h-0 flex-col md:flex-row">
       <aside className="shrink-0 border-b border-border md:w-[232px] md:border-r md:border-b-0">
         <nav className="scroll-thin flex gap-px overflow-x-auto p-2 md:flex-col md:px-2.5 md:py-3.5">
-          {heading('Account', true)}
+          {heading('Conta', true)}
           {ACCOUNT.map((a) => link(a.to, a.label, a.Icon))}
-          {heading('Mail')}
+          {heading('E-mail')}
           {MAIL_SECTIONS.map((m) => link(m.id, m.label, MAIL_ICONS[m.id], search))}
         </nav>
       </aside>

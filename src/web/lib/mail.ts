@@ -6,18 +6,18 @@ import type { Address, Mailbox, Message } from './types';
 export type View = (typeof FOLDERS)[number] | 'scheduled' | 'assigned' | `label-${number}` | 'search';
 
 export const VIEW_LABELS: Record<string, string> = {
-  inbox: 'Inbox',
-  starred: 'Starred',
-  snoozed: 'Snoozed',
-  sent: 'Sent',
-  drafts: 'Drafts',
-  scheduled: 'Scheduled',
-  archive: 'Archive',
-  allmail: 'All mail',
+  inbox: 'Caixa de entrada',
+  starred: 'Com estrela',
+  snoozed: 'Adiados',
+  sent: 'Enviados',
+  drafts: 'Rascunhos',
+  scheduled: 'Agendados',
+  archive: 'Arquivados',
+  allmail: 'Todos os e-mails',
   spam: 'Spam',
-  trash: 'Trash',
-  assigned: 'Assigned to me',
-  search: 'Search',
+  trash: 'Lixeira',
+  assigned: 'Atribuídos a mim',
+  search: 'Busca',
 };
 
 export function viewQuery(view: string): string {
@@ -64,7 +64,7 @@ export function replyRecipients(m: Message, all: boolean, own: Set<string>): { t
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 export function quoteHtml(m: Message): string {
-  const header = `On ${fullDate(m.sentAt)}, ${esc(displayName(m.from))} &lt;${esc(m.from.address)}&gt; wrote:`;
+  const header = `Em ${fullDate(m.sentAt)}, ${esc(displayName(m.from))} &lt;${esc(m.from.address)}&gt; escreveu:`;
   const body = m.html ? m.html.replace(/<(script|style|head)[\s\S]*?<\/\1>/gi, '') : `<p>${esc(m.text).replace(/\n/g, '<br>')}</p>`;
   return `<p></p><p>${header}</p><blockquote>${body}</blockquote>`;
 }
@@ -73,7 +73,7 @@ export function forwardHtml(m: Message): string {
   const line = (k: string, v: string) => `${k}: ${esc(v)}<br>`;
   const list = (a: Address[]) => a.map((x) => (x.name ? `${x.name} <${x.address}>` : x.address)).join(', ');
   const body = m.html ? m.html.replace(/<(script|style|head)[\s\S]*?<\/\1>/gi, '') : `<p>${esc(m.text).replace(/\n/g, '<br>')}</p>`;
-  return `<p></p><p>---------- Forwarded message ----------<br>${line('From', list([m.from]))}${line('Date', fullDate(m.sentAt))}${line('Subject', m.subject)}${line('To', list(m.to))}${m.cc.length ? line('Cc', list(m.cc)) : ''}</p>${body}`;
+  return `<p></p><p>---------- Mensagem encaminhada ----------<br>${line('De', list([m.from]))}${line('Data', fullDate(m.sentAt))}${line('Assunto', m.subject)}${line('Para', list(m.to))}${m.cc.length ? line('Cc', list(m.cc)) : ''}</p>${body}`;
 }
 
 export function snoozePresets(now = new Date()): { label: string; at: number }[] {
@@ -89,9 +89,9 @@ export function snoozePresets(now = new Date()): { label: string; at: number }[]
   const mon = new Date(now);
   mon.setDate(now.getDate() + ((8 - now.getDay()) % 7 || 7));
   return [
-    { label: 'Later today', at: laterToday.getTime() },
-    { label: 'Tomorrow morning', at: tomorrow.getTime() },
-    { label: 'This weekend', at: at(sat, 9).getTime() },
-    { label: 'Next week', at: at(mon, 8).getTime() },
+    { label: 'Mais tarde, hoje', at: laterToday.getTime() },
+    { label: 'Amanhã de manhã', at: tomorrow.getTime() },
+    { label: 'Neste fim de semana', at: at(sat, 9).getTime() },
+    { label: 'Semana que vem', at: at(mon, 8).getTime() },
   ];
 }

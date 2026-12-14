@@ -18,40 +18,40 @@ interface AuditEntry {
 }
 
 const LABELS: Record<string, string> = {
-  'setup.claimed': 'Claimed this instance',
-  'auth.login': 'Signed in',
-  'auth.owner_recovered': 'Recovered the owner account',
-  'account.password_changed': 'Changed their password',
-  'account.2fa_enabled': 'Turned on two-factor',
-  'account.2fa_disabled': 'Turned off two-factor',
-  'account.sessions_revoked': 'Signed out other sessions',
-  'user.created': 'Added a user',
-  'user.updated': 'Updated a user',
-  'user.deleted': 'Deleted a user',
-  'user.password_reset': 'Reset a password',
-  'user.2fa_reset': 'Reset two-factor',
-  'mailbox.created': 'Created an inbox',
-  'mailbox.deleted': 'Deleted an inbox',
-  'mailbox.members_changed': 'Changed inbox members',
-  'alias.created': 'Added an alias',
-  'domain.added': 'Added a domain',
-  'domain.removed': 'Removed a domain',
-  'domain.app_domain': 'Attached the app to a domain',
-  'provider.connected': 'Connected a sending provider',
-  'provider.removed': 'Removed a sending provider',
-  'cloudflare.token_replaced': 'Replaced the Cloudflare token',
-  'storage.r2_enabled': 'Turned on attachments (R2)',
-  'storage.mode': 'Changed the storage mode',
-  'settings.updated': 'Changed settings',
-  'crypto.reencrypted': 'Re-encrypted stored secrets',
-  'forwarding.added': 'Added a forwarding address',
+  'setup.claimed': 'Assumiu o controle desta instância',
+  'auth.login': 'Entrou no sistema',
+  'auth.owner_recovered': 'Recuperou a conta do dono',
+  'account.password_changed': 'Alterou a própria senha',
+  'account.2fa_enabled': 'Ativou a verificação em duas etapas',
+  'account.2fa_disabled': 'Desativou a verificação em duas etapas',
+  'account.sessions_revoked': 'Encerrou as outras sessões',
+  'user.created': 'Adicionou um usuário',
+  'user.updated': 'Atualizou um usuário',
+  'user.deleted': 'Excluiu um usuário',
+  'user.password_reset': 'Redefiniu uma senha',
+  'user.2fa_reset': 'Redefiniu a verificação em duas etapas',
+  'mailbox.created': 'Criou uma caixa',
+  'mailbox.deleted': 'Excluiu uma caixa',
+  'mailbox.members_changed': 'Alterou os membros da caixa',
+  'alias.created': 'Adicionou um alias',
+  'domain.added': 'Adicionou um domínio',
+  'domain.removed': 'Removeu um domínio',
+  'domain.app_domain': 'Vinculou o aplicativo a um domínio',
+  'provider.connected': 'Conectou um provedor de envio',
+  'provider.removed': 'Removeu um provedor de envio',
+  'cloudflare.token_replaced': 'Substituiu o token da Cloudflare',
+  'storage.r2_enabled': 'Ativou os anexos (R2)',
+  'storage.mode': 'Alterou o modo de armazenamento',
+  'settings.updated': 'Alterou as configurações',
+  'crypto.reencrypted': 'Recriptografou os segredos armazenados',
+  'forwarding.added': 'Adicionou um endereço de encaminhamento',
 };
 
 export function actionLabel(action: string): string {
   return LABELS[action] ?? action;
 }
 
-// "Maya Chen added a user": the label reads as a sentence after the name.
+// "Maya Chen adicionou um usuário": the label reads as a sentence after the name.
 export function actionPhrase(action: string): string {
   const l = actionLabel(action);
   return LABELS[action] ? l[0].toLowerCase() + l.slice(1) : l;
@@ -86,23 +86,23 @@ function dayLabel(ms: number): string {
   const d = new Date(ms);
   const today = new Date();
   const yesterday = new Date(today.getTime() - 86_400_000);
-  if (d.toDateString() === today.toDateString()) return 'Today';
-  if (d.toDateString() === yesterday.toDateString()) return 'Yesterday';
-  return d.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric', year: d.getFullYear() === today.getFullYear() ? undefined : 'numeric' });
+  if (d.toDateString() === today.toDateString()) return 'Hoje';
+  if (d.toDateString() === yesterday.toDateString()) return 'Ontem';
+  return d.toLocaleDateString('pt-BR', { weekday: 'long', month: 'short', day: 'numeric', year: d.getFullYear() === today.getFullYear() ? undefined : 'numeric' });
 }
 
 export function ActivityRow({ entry: r, ip = true, relative }: { entry: Pick<AuditEntry, 'action' | 'target' | 'at' | 'by'> & { ip?: string | null }; ip?: boolean; relative?: boolean }) {
   const tile = actionTile(r.action);
   return (
     <div className={cn('grid min-h-[50px] items-center gap-3 border-b border-border px-5 py-2 text-[13px] last:border-b-0', ip ? 'grid-cols-[28px_26px_minmax(0,1fr)_auto] md:grid-cols-[28px_26px_minmax(0,1fr)_130px_70px]' : 'grid-cols-[28px_26px_minmax(0,1fr)_auto]')}>
-      <Avatar name={r.by ?? 'System'} address={r.by ?? 'system'} size={28} />
+      <Avatar name={r.by ?? 'Sistema'} address={r.by ?? 'system'} size={28} />
       <span className={cn('grid h-[26px] w-[26px] place-items-center rounded-[7px] [&>svg]:h-[13px] [&>svg]:w-[13px]', tile.cls)}>{tile.icon}</span>
       <span className="min-w-0 truncate">
-        <b className="font-semibold">{r.by ?? 'System'}</b> <span className="text-muted">{actionPhrase(r.action)}</span> {r.target && <span className="font-medium">{r.target}</span>}
+        <b className="font-semibold">{r.by ?? 'Sistema'}</b> <span className="text-muted">{actionPhrase(r.action)}</span> {r.target && <span className="font-medium">{r.target}</span>}
       </span>
       {ip && <span className="hidden truncate font-mono text-[11.5px] text-faint md:block">{r.ip}</span>}
       <span className="text-right text-xs text-faint tabular-nums" title={fullDate(r.at)}>
-        {relative ? timeAgo(r.at) : new Date(r.at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}
+        {relative ? timeAgo(r.at) : new Date(r.at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
       </span>
     </div>
   );
@@ -124,13 +124,13 @@ export function ActivityPage() {
   }
   return (
     <div>
-      <PageHeader title="Activity" description="Sign-ins and changes to users, inboxes, domains, credentials and settings." />
+      <PageHeader title="Atividade" description="Acessos e alterações em usuários, caixas, domínios, credenciais e configurações." />
       {q.isLoading ? (
         <PageSpinner />
       ) : !rows.length ? (
         <Card>
-          <EmptyState icon={<Activity />} title="No activity yet">
-            Sign-ins and changes to users, inboxes, domains and settings are listed here.
+          <EmptyState icon={<Activity />} title="Nenhuma atividade ainda">
+            Os acessos e as alterações em usuários, caixas, domínios e configurações aparecem aqui.
           </EmptyState>
         </Card>
       ) : (
@@ -150,7 +150,7 @@ export function ActivityPage() {
       {q.hasNextPage && (
         <div className="mt-4 flex justify-center">
           <Button onClick={() => q.fetchNextPage()} loading={q.isFetchingNextPage}>
-            Load more
+            Carregar mais
           </Button>
         </div>
       )}

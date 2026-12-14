@@ -19,7 +19,7 @@ export function IntegrationsPage() {
   }, []);
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader title="Integrations" description="Sending providers, your Cloudflare connection and optional attachment storage." />
+      <PageHeader title="Integrações" description="Provedores de envio, a sua conexão com a Cloudflare e o armazenamento opcional de anexos." />
       <ProvidersSection />
       <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <CloudflareSection />
@@ -48,8 +48,8 @@ function ProvidersSection() {
   return (
     <section className="flex flex-col gap-3">
       <div className="mt-1 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-        <h2 className="text-sm font-semibold">Sending providers</h2>
-        <p className="text-[12.5px] text-muted text-pretty">Cloudflare receives your mail; a provider sends it. Tried in fallback order when one hits its limit or fails.</p>
+        <h2 className="text-sm font-semibold">Provedores de envio</h2>
+        <p className="text-[12.5px] text-muted text-pretty">A Cloudflare recebe seus e-mails; um provedor os envia. Eles são tentados na ordem de reserva quando um atinge o limite ou falha.</p>
       </div>
       {providers.isLoading ? <PageSpinner /> : providers.data?.map((p) => <ProviderCard key={p.id} provider={p} onChanged={refresh} />)}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -65,10 +65,10 @@ function ProvidersSection() {
                 </div>
               </div>
               <div className="mt-auto flex w-full items-center justify-between gap-2">
-                <StatusPill tone={connected ? 'success' : 'neutral'}>{connected ? 'Connected' : 'Not connected'}</StatusPill>
+                <StatusPill tone={connected ? 'success' : 'neutral'}>{connected ? 'Conectado' : 'Não conectado'}</StatusPill>
                 <span className="flex h-7 items-center gap-1.5 rounded-[7px] border border-border px-2.5 text-[12.5px] font-medium whitespace-nowrap shadow-card">
                   <Plug className="h-3.5 w-3.5" />
-                  {connected ? 'Add another' : 'Connect'}
+                  {connected ? 'Adicionar outro' : 'Conectar'}
                 </span>
               </div>
             </button>
@@ -96,7 +96,7 @@ function Usage({ label, used, limit }: { label: string; used: number; limit: num
         <span className="flex-1 text-muted">{label}</span>
         <span className="tabular-nums">
           <b className="font-semibold">{num(used)}</b>
-          <span className="text-faint"> / {limit !== null ? num(limit) : 'no cap'}</span>
+          <span className="text-faint"> / {limit !== null ? num(limit) : 'sem limite'}</span>
         </span>
       </div>
       {limit !== null && <Meter value={used} max={limit} />}
@@ -118,32 +118,32 @@ function ProviderCard({ provider: p, onChanged }: { provider: ProviderInfo; onCh
         <div className="min-w-48 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm font-semibold">{p.name}</span>
-            <StatusPill tone={p.status === 'connected' ? 'success' : p.status === 'error' ? 'danger' : 'neutral'}>{p.status === 'connected' ? 'Connected' : p.status === 'error' ? 'Error' : 'Not checked'}</StatusPill>
+            <StatusPill tone={p.status === 'connected' ? 'success' : p.status === 'error' ? 'danger' : 'neutral'}>{p.status === 'connected' ? 'Conectado' : p.status === 'error' ? 'Erro' : 'Não verificado'}</StatusPill>
             {p.isDefault && (
               <Badge tone="primary">
-                <Star /> Default
+                <Star /> Padrão
               </Badge>
             )}
           </div>
           <div className="mt-0.5 text-xs text-muted">
-            Fallback order {p.priority}
+            Ordem de reserva {p.priority}
             {Object.entries(p.config)
               .filter(([k]) => k !== 'password' && k !== 'apiSecret')
               .map(([k, v]) => ` · ${k}: ${v}`)
               .join('')}
-            {p.checkedAt ? ` · checked ${timeAgo(p.checkedAt)}` : ''}
+            {p.checkedAt ? ` · verificado ${timeAgo(p.checkedAt)}` : ''}
           </div>
           {p.lastError && <div className="mt-1 text-xs text-danger">{p.lastError}</div>}
         </div>
         <div className="flex w-full flex-col gap-1.5 sm:w-56">
-          <Usage label="Today" used={p.usedToday} limit={p.dailyLimit} />
+          <Usage label="Hoje" used={p.usedToday} limit={p.dailyLimit} />
           {p.monthlyLimit !== null && (
             <div className="mt-1 flex flex-col gap-1.5">
-              <Usage label="This month" used={p.usedMonth} limit={p.monthlyLimit} />
+              <Usage label="Neste mês" used={p.usedMonth} limit={p.monthlyLimit} />
             </div>
           )}
         </div>
-        <Menu className="w-[260px]" trigger={({ onClick }) => <IconButton label="Provider actions" onClick={onClick} icon={<Ellipsis />} />}>
+        <Menu className="w-[260px]" trigger={({ onClick }) => <IconButton label="Ações do provedor" onClick={onClick} icon={<Ellipsis />} />}>
           <MenuItem
             icon={<RefreshCw />}
             onClick={() =>
@@ -154,19 +154,19 @@ function ProviderCard({ provider: p, onChanged }: { provider: ProviderInfo; onCh
                   onChanged();
                   if (!r.ok) throw new Error(r.message);
                 },
-                'Connection works',
+                'A conexão funciona',
               )
             }
           >
-            Test connection
+            Testar a conexão
           </MenuItem>
           {!p.isDefault && (
-            <MenuItem icon={<Star />} onClick={() => run('default', () => patch(`/admin/providers/${p.id}`, { isDefault: true }).then(onChanged), 'Default provider changed')}>
-              Make default
+            <MenuItem icon={<Star />} onClick={() => run('default', () => patch(`/admin/providers/${p.id}`, { isDefault: true }).then(onChanged), 'Provedor padrão alterado')}>
+              Tornar padrão
             </MenuItem>
           )}
           <MenuItem icon={<Pencil />} onClick={() => setEditing(true)}>
-            Edit limits and credentials
+            Editar limites e credenciais
           </MenuItem>
           {PROVIDER_INFO[p.type].hasWebhookApi && (
             <MenuItem
@@ -177,18 +177,18 @@ function ProviderCard({ provider: p, onChanged }: { provider: ProviderInfo; onCh
                   async () => {
                     const r = await post<{ ok: boolean }>(`/admin/providers/${p.id}/webhook`);
                     onChanged();
-                    if (!r.ok) throw new Error('The provider did not accept the webhook. Register it in their dashboard instead.');
+                    if (!r.ok) throw new Error('O provedor não aceitou o webhook. Registre-o no painel dele.');
                   },
-                  'Delivery webhook registered',
+                  'Webhook de entrega registrado',
                 )
               }
             >
-              {p.webhook ? 'Re-register delivery webhook' : 'Register delivery webhook'}
+              {p.webhook ? 'Registrar o webhook de entrega de novo' : 'Registrar o webhook de entrega'}
             </MenuItem>
           )}
           <MenuSeparator />
           <MenuItem icon={<Trash2 />} danger onClick={() => setRemoving(true)}>
-            Remove
+            Remover
           </MenuItem>
         </Menu>
       </div>
@@ -199,18 +199,18 @@ function ProviderCard({ provider: p, onChanged }: { provider: ProviderInfo; onCh
               <div className="flex flex-wrap items-center gap-2.5 px-5 py-2.5">
                 <StatusDot tone={d.status === 'verified' ? 'success' : d.status === 'failed' ? 'danger' : 'warning'} />
                 <span className="text-[13px] font-medium">{d.name}</span>
-                <span className="text-xs text-muted">{d.status === 'verified' ? 'Verified for sending' : d.lastError || 'Waiting for verification'}</span>
+                <span className="text-xs text-muted">{d.status === 'verified' ? 'Verificado para envio' : d.lastError || 'Aguardando verificação'}</span>
                 <div className="flex-1" />
                 <Button size="xs" variant="ghost" onClick={() => setExpanded(expanded === d.domainId ? null : d.domainId)}>
-                  {expanded === d.domainId ? 'Hide' : 'DNS records'}
+                  {expanded === d.domainId ? 'Ocultar' : 'Registros DNS'}
                 </Button>
                 {d.status !== 'verified' && (
                   <Button size="xs" loading={busy === `check-${d.domainId}`} onClick={() => run(`check-${d.domainId}`, () => post(`/admin/providers/${p.id}/domains/${d.domainId}/check`).then(onChanged))}>
-                    Check now
+                    Verificar agora
                   </Button>
                 )}
-                <Button size="xs" variant="ghost" loading={busy === `sync-${d.domainId}`} onClick={() => run(`sync-${d.domainId}`, () => post(`/admin/providers/${p.id}/domains/${d.domainId}`).then(onChanged), 'DNS records written')}>
-                  Rewrite DNS
+                <Button size="xs" variant="ghost" loading={busy === `sync-${d.domainId}`} onClick={() => run(`sync-${d.domainId}`, () => post(`/admin/providers/${p.id}/domains/${d.domainId}`).then(onChanged), 'Registros DNS gravados')}>
+                  Regravar o DNS
                 </Button>
               </div>
               {expanded === d.domainId && (
@@ -218,9 +218,9 @@ function ProviderCard({ provider: p, onChanged }: { provider: ProviderInfo; onCh
                   <table className="w-full text-xs">
                     <thead className="bg-surface-2 text-left text-faint">
                       <tr className="[&>th]:px-3 [&>th]:py-2 [&>th]:font-medium">
-                        <th>Type</th>
-                        <th>Name</th>
-                        <th>Value</th>
+                        <th>Tipo</th>
+                        <th>Nome</th>
+                        <th>Valor</th>
                         <th>Status</th>
                       </tr>
                     </thead>
@@ -246,10 +246,10 @@ function ProviderCard({ provider: p, onChanged }: { provider: ProviderInfo; onCh
             <div key={d.id} className="flex items-center gap-2.5 border-b border-border px-5 py-2.5 last:border-0">
               <StatusDot tone="neutral" />
               <span className="text-[13px] font-medium">{d.name}</span>
-              <span className="text-xs text-muted">Not set up with {p.name}</span>
+              <span className="text-xs text-muted">Não configurado com {p.name}</span>
               <div className="flex-1" />
-              <Button size="xs" variant="primary" loading={busy === `sync-${d.id}`} onClick={() => run(`sync-${d.id}`, () => post(`/admin/providers/${p.id}/domains/${d.id}`).then(onChanged), 'Domain set up')}>
-                Set up sending
+              <Button size="xs" variant="primary" loading={busy === `sync-${d.id}`} onClick={() => run(`sync-${d.id}`, () => post(`/admin/providers/${p.id}/domains/${d.id}`).then(onChanged), 'Domínio configurado')}>
+                Configurar o envio
               </Button>
             </div>
           ))}
@@ -258,8 +258,8 @@ function ProviderCard({ provider: p, onChanged }: { provider: ProviderInfo; onCh
       {!PROVIDER_INFO[p.type].hasDomainApi && (
         <div className="border-t border-border px-5 py-3 text-xs text-muted text-pretty">
           {p.type === 'cloudflare'
-            ? 'Cloudflare has no sending-domain API: enable Email Sending for each domain in the Cloudflare dashboard (Email Service > Email Sending). Cloudflare manages SPF and DKIM once the domain is onboarded there.'
-            : "SMTP has no domain API: publish your SMTP provider's SPF and DKIM records for each domain yourself. Domain health shows whether SPF includes them."}
+            ? 'A Cloudflare não tem uma API de domínios de envio: ative o Email Sending de cada domínio no painel da Cloudflare (Email Service > Email Sending). A Cloudflare gerencia o SPF e o DKIM depois que o domínio é cadastrado lá.'
+            : 'O SMTP não tem uma API de domínios: publique você mesmo os registros SPF e DKIM do seu provedor SMTP em cada domínio. A saúde do domínio mostra se o SPF os inclui.'}
         </div>
       )}
       {editing && (
@@ -277,8 +277,8 @@ function ProviderCard({ provider: p, onChanged }: { provider: ProviderInfo; onCh
         danger
         icon={<Trash2 />}
         onClose={() => setRemoving(false)}
-        title={`Remove ${p.name}?`}
-        confirmLabel="Remove"
+        title={`Remover ${p.name}?`}
+        confirmLabel="Remover"
         loading={busy === 'remove'}
         onConfirm={() =>
           run(
@@ -288,11 +288,11 @@ function ProviderCard({ provider: p, onChanged }: { provider: ProviderInfo; onCh
                 setRemoving(false);
                 onChanged();
               }),
-            'Provider removed',
+            'Provedor removido',
           )
         }
       >
-        OpenInbox stops sending through it. DNS records stay in place. Domains set to send through it must be switched first.
+        O Sirius E-mail deixa de enviar por ele. Os registros DNS permanecem. Os domínios configurados para enviar por ele precisam ser trocados antes.
       </ConfirmDialog>
     </Card>
   );
@@ -302,31 +302,31 @@ function credentialFields(type: ProviderType) {
   if (type === 'cloudflare') return [];
   if (type === 'smtp')
     return [
-      { key: 'host', label: 'SMTP server', placeholder: 'smtp.example.com' },
-      { key: 'port', label: 'Port', placeholder: '587' },
-      { key: 'username', label: 'Username', placeholder: '' },
-      { key: 'password', label: 'Password', placeholder: '', secret: true },
+      { key: 'host', label: 'Servidor SMTP', placeholder: 'smtp.example.com' },
+      { key: 'port', label: 'Porta', placeholder: '587' },
+      { key: 'username', label: 'Nome de usuário', placeholder: '' },
+      { key: 'password', label: 'Senha', placeholder: '', secret: true },
     ];
   if (type === 'mailjet')
     return [
-      { key: 'apiKey', label: 'API key', placeholder: '' },
-      { key: 'apiSecret', label: 'Secret key', placeholder: '', secret: true },
+      { key: 'apiKey', label: 'Chave de API', placeholder: '' },
+      { key: 'apiSecret', label: 'Chave secreta', placeholder: '', secret: true },
     ];
-  return [{ key: 'apiKey', label: 'API key', placeholder: type === 'resend' ? 're_...' : 'xkeysib-...', secret: true }];
+  return [{ key: 'apiKey', label: 'Chave de API', placeholder: type === 'resend' ? 're_...' : 'xkeysib-...', secret: true }];
 }
 
 const KEY_HELP: Record<ProviderType, { href: string; text: string }> = {
-  cloudflare: { href: 'https://developers.cloudflare.com/email-service/', text: 'Sends with the Cloudflare API token OpenInbox already uses, so there is no key to paste. Cloudflare requires a Workers Paid plan, and each sending domain has to be onboarded in the dashboard first.' },
-  resend: { href: 'https://resend.com/api-keys', text: 'Create a key with Full access in Resend → API Keys (full access lets OpenInbox verify domains for you).' },
-  brevo: { href: 'https://app.brevo.com/settings/keys/api', text: 'Create an API key in Brevo → SMTP & API → API Keys.' },
-  mailjet: { href: 'https://app.mailjet.com/account/apikeys', text: 'Find your API key and secret key in Mailjet → Account settings → API Key Management.' },
-  smtp: { href: '', text: 'Use port 587 (STARTTLS) or 465 (TLS). Port 25 is blocked on Cloudflare Workers.' },
+  cloudflare: { href: 'https://developers.cloudflare.com/email-service/', text: 'Envia com o token de API da Cloudflare que o Sirius E-mail já usa, então não há chave para colar. A Cloudflare exige o plano Workers Paid, e cada domínio de envio precisa ser cadastrado antes no painel.' },
+  resend: { href: 'https://resend.com/api-keys', text: 'Crie uma chave com acesso total (Full access) em Resend → API Keys (o acesso total permite que o Sirius E-mail verifique os domínios por você).' },
+  brevo: { href: 'https://app.brevo.com/settings/keys/api', text: 'Crie uma chave de API em Brevo → SMTP & API → API Keys.' },
+  mailjet: { href: 'https://app.mailjet.com/account/apikeys', text: 'Encontre sua chave de API e sua chave secreta em Mailjet → Account settings → API Key Management.' },
+  smtp: { href: '', text: 'Use a porta 587 (STARTTLS) ou 465 (TLS). A porta 25 é bloqueada no Cloudflare Workers.' },
 };
 
 const encrypted: ReactNode = (
   <>
     <Lock className="h-[13px] w-[13px]" />
-    Encrypted at rest
+    Criptografado em repouso
   </>
 );
 
@@ -369,19 +369,19 @@ function ConnectDialog({ type, onClose, onConnected }: { type: ProviderType; onC
     <Dialog
       open
       onClose={result ? onConnected : onClose}
-      title={`Connect ${info.label}`}
-      description={type === 'smtp' ? 'Any provider that gives you SMTP credentials.' : type === 'cloudflare' ? 'Sends through Cloudflare with the API token you connected. No separate credentials.' : `Free tier: ${info.freeTier}.`}
+      title={`Conectar ${info.label}`}
+      description={type === 'smtp' ? 'Qualquer provedor que ofereça credenciais SMTP.' : type === 'cloudflare' ? 'Envia pela Cloudflare com o token de API que você conectou. Sem credenciais separadas.' : `Plano gratuito: ${info.freeTier}.`}
       footerStart={!result && encrypted}
       footer={
         result ? (
           <Button variant="primary" onClick={onConnected}>
-            Done
+            Concluído
           </Button>
         ) : (
           <>
-            <Button onClick={onClose}>Cancel</Button>
+            <Button onClick={onClose}>Cancelar</Button>
             <Button variant="primary" type="submit" form="connect-provider" loading={busy}>
-              Connect
+              Conectar
             </Button>
           </>
         )
@@ -389,13 +389,13 @@ function ConnectDialog({ type, onClose, onConnected }: { type: ProviderType; onC
     >
       {result ? (
         <div className="space-y-3">
-          <Alert tone="success" title={`${info.label} connected`}>
-            {result.note ?? 'Credentials work. Domain setup results:'}
+          <Alert tone="success" title={`${info.label} conectado`}>
+            {result.note ?? 'As credenciais funcionam. Resultado da configuração dos domínios:'}
           </Alert>
           {result.domains.map((d) => (
             <div key={d.domainId} className="flex items-center gap-2 text-[13px]">
               {d.status === 'verified' ? <CircleCheck className="h-4 w-4 text-success" /> : d.status === 'failed' ? <CircleX className="h-4 w-4 text-danger" /> : <TriangleAlert className="h-4 w-4 text-warning" />}
-              <span>{d.status === 'verified' ? 'Verified' : d.status === 'failed' ? (d.error ?? 'Failed') : 'DNS written; waiting for the provider to verify (usually a few minutes)'}</span>
+              <span>{d.status === 'verified' ? 'Verificado' : d.status === 'failed' ? (d.error ?? 'Falhou') : 'DNS gravado; aguardando o provedor verificar (geralmente alguns minutos)'}</span>
             </div>
           ))}
         </div>
@@ -406,7 +406,7 @@ function ConnectDialog({ type, onClose, onConnected }: { type: ProviderType; onC
             {KEY_HELP[type].text}{' '}
             {KEY_HELP[type].href && (
               <a href={KEY_HELP[type].href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 font-medium text-primary-text hover:underline">
-                Open <ExternalLink className="h-3 w-3" />
+                Abrir <ExternalLink className="h-3 w-3" />
               </a>
             )}
           </p>
@@ -421,7 +421,7 @@ function ConnectDialog({ type, onClose, onConnected }: { type: ProviderType; onC
               </Field>
             ))}
             {type === 'smtp' && (
-              <Field label="Security" className="sm:col-span-2">
+              <Field label="Segurança" className="sm:col-span-2">
                 <div className="grid">
                   <SegmentedControl
                     value={security}
@@ -434,15 +434,15 @@ function ConnectDialog({ type, onClose, onConnected }: { type: ProviderType; onC
                 </div>
               </Field>
             )}
-            <Field label="Daily limit">
-              <Input type="number" min={0} value={daily} onChange={(e) => setDaily(e.target.value)} placeholder="No cap" />
+            <Field label="Limite diário">
+              <Input type="number" min={0} value={daily} onChange={(e) => setDaily(e.target.value)} placeholder="Sem limite" />
             </Field>
-            <Field label="Monthly limit">
-              <Input type="number" min={0} value={monthly} onChange={(e) => setMonthly(e.target.value)} placeholder="No cap" />
+            <Field label="Limite mensal">
+              <Input type="number" min={0} value={monthly} onChange={(e) => setMonthly(e.target.value)} placeholder="Sem limite" />
             </Field>
-            <p className="-mt-1.5 text-xs text-muted sm:col-span-2">Leave empty for no cap.</p>
+            <p className="-mt-1.5 text-xs text-muted sm:col-span-2">Deixe em branco para não ter limite.</p>
           </div>
-          {info.hasDomainApi && <p className="text-xs text-muted text-pretty">After connecting, OpenInbox registers each of your domains with {info.label} and writes the DNS records it asks for.</p>}
+          {info.hasDomainApi && <p className="text-xs text-muted text-pretty">Depois de conectar, o Sirius E-mail registra cada um dos seus domínios no {info.label} e grava os registros DNS que ele pedir.</p>}
         </form>
       )}
     </Dialog>
@@ -461,11 +461,11 @@ function EditProviderDialog({ provider: p, onClose, onSaved }: { provider: Provi
     <Dialog
       open
       onClose={onClose}
-      title={`Edit ${p.name}`}
+      title={`Editar ${p.name}`}
       footerStart={encrypted}
       footer={
         <>
-          <Button onClick={onClose}>Cancel</Button>
+          <Button onClick={onClose}>Cancelar</Button>
           <Button
             variant="primary"
             loading={!!busy}
@@ -483,39 +483,39 @@ function EditProviderDialog({ provider: p, onClose, onSaved }: { provider: Provi
                   if (secret) await post(`/admin/providers/${p.id}/webhook-secret`, { secret });
                   onSaved();
                 },
-                'Saved',
+                'Salvo',
               )
             }
           >
-            Save
+            Salvar
           </Button>
         </>
       }
     >
       <div className="space-y-4">
-        <Field label="Name">
+        <Field label="Nome">
           <Input value={name} onChange={(e) => setName(e.target.value)} />
         </Field>
         <div className="grid gap-3 sm:grid-cols-3">
-          <Field label="Daily limit">
-            <Input type="number" value={daily} onChange={(e) => setDaily(e.target.value)} placeholder="No cap" />
+          <Field label="Limite diário">
+            <Input type="number" value={daily} onChange={(e) => setDaily(e.target.value)} placeholder="Sem limite" />
           </Field>
-          <Field label="Monthly limit">
-            <Input type="number" value={monthly} onChange={(e) => setMonthly(e.target.value)} placeholder="No cap" />
+          <Field label="Limite mensal">
+            <Input type="number" value={monthly} onChange={(e) => setMonthly(e.target.value)} placeholder="Sem limite" />
           </Field>
-          <Field label="Fallback order" hint="Lower goes first.">
+          <Field label="Ordem de reserva" hint="O menor número vai primeiro.">
             <Input type="number" value={priority} onChange={(e) => setPriority(e.target.value)} />
           </Field>
         </div>
         {credentialFields(p.type).length > 0 && <div className="space-y-3 rounded-[10px] border border-border p-3.5">
-          <div className="text-xs font-medium text-muted">Credentials (leave masked values to keep them)</div>
+          <div className="text-xs font-medium text-muted">Credenciais (deixe os valores mascarados para mantê-los)</div>
           {credentialFields(p.type).map((f) => (
             <Field key={f.key} label={f.label}>
               <Input value={config[f.key] ?? ''} onChange={(e) => setConfig({ ...config, [f.key]: e.target.value })} />
             </Field>
           ))}
           {p.type === 'smtp' && (
-            <Field label="Security">
+            <Field label="Segurança">
               <Select value={config.security ?? 'starttls'} onChange={(e) => setConfig({ ...config, security: e.target.value })}>
                 <option value="starttls">STARTTLS (587)</option>
                 <option value="tls">TLS (465)</option>
@@ -524,7 +524,7 @@ function EditProviderDialog({ provider: p, onClose, onSaved }: { provider: Provi
           )}
         </div>}
         {p.type === 'resend' && (
-          <Field label="Webhook signing secret" hint="Only if you registered the webhook yourself in the Resend dashboard (whsec_…).">
+          <Field label="Segredo de assinatura do webhook" hint="Só se você registrou o webhook por conta própria no painel do Resend (whsec_…).">
             <Input value={secret} onChange={(e) => setSecret(e.target.value)} placeholder="whsec_..." className="font-mono" />
           </Field>
         )}
@@ -548,17 +548,17 @@ function CloudflareSection() {
   const [replacing, setReplacing] = useState(false);
   const { run, busy } = useAction();
   const data = cf.data;
-  const source = data?.source === 'secret' ? 'token from the CF_API_TOKEN secret' : data?.source === 'stored' ? 'token pasted in OpenInbox' : 'no token';
+  const source = data?.source === 'secret' ? 'token do segredo CF_API_TOKEN' : data?.source === 'stored' ? 'token colado no Sirius E-mail' : 'sem token';
   return (
     <Card>
       <CardHeader
         icon={<Cloud />}
-        title="Cloudflare connection"
-        description={data ? `${data.connected ? (data.account?.name ?? 'Connected') : (data.message ?? 'No API token')} · ${source}` : undefined}
+        title="Conexão com a Cloudflare"
+        description={data ? `${data.connected ? (data.account?.name ?? 'Conectado') : (data.message ?? 'Sem token de API')} · ${source}` : undefined}
         action={
           data?.source !== 'secret' ? (
             <Button size="xs" icon={<KeyRound />} onClick={() => setReplacing((r) => !r)}>
-              Replace API token
+              Substituir o token de API
             </Button>
           ) : undefined
         }
@@ -580,44 +580,44 @@ function CloudflareSection() {
                       setReplacing(false);
                       cf.refetch();
                     }),
-                  'Token saved',
+                  'Token salvo',
                 );
               }}
             >
-              <Field label="Replace API token">
+              <Field label="Substituir o token de API">
                 <div className="flex gap-2">
-                  <Input type="password" value={token} onChange={(e) => setToken(e.target.value)} placeholder="New Cloudflare API token" required autoFocus />
+                  <Input type="password" value={token} onChange={(e) => setToken(e.target.value)} placeholder="Novo token de API da Cloudflare" required autoFocus />
                   <Button type="submit" variant="primary" loading={busy === 'token'} className="h-9">
-                    Save
+                    Salvar
                   </Button>
                 </div>
               </Field>
               <a href={tokenTemplateUrl()} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 text-xs font-medium text-primary-text hover:underline">
-                Create a token with every permission filled in <ExternalLink className="h-3 w-3" />
+                Criar um token com todas as permissões preenchidas <ExternalLink className="h-3 w-3" />
               </a>
             </form>
           )}
           <dl className="grid grid-cols-[110px_1fr] gap-y-1.5 text-[12.5px]">
-            <dt className="text-faint">Status</dt>
+            <dt className="text-faint">Situação</dt>
             <dd className="flex items-center gap-1.5">
               {data?.connected ? <CircleCheck className="h-3.5 w-3.5 text-success" /> : <CircleX className="h-3.5 w-3.5 text-danger" />}
-              {data?.connected ? 'API token connected' : (data?.message ?? 'No API token')}
+              {data?.connected ? 'Token de API conectado' : (data?.message ?? 'Sem token de API')}
             </dd>
-            <dt className="text-faint">Account</dt>
+            <dt className="text-faint">Conta</dt>
             <dd>{data?.account?.name ?? '–'}</dd>
             <dt className="text-faint">Worker</dt>
             <dd className="flex min-w-0 items-center gap-2">
               <span className="truncate">{data?.worker?.name ? `${data.worker.name}${data.worker.subdomain ? ` (${data.worker.name}.${data.worker.subdomain}.workers.dev)` : ''}` : '–'}</span>
-              <button type="button" className="shrink-0 text-xs font-medium text-primary-text hover:underline" onClick={() => run('detect', () => post('/admin/cloudflare/detect').then(() => cf.refetch()), 'Worker detected')}>
-                {busy === 'detect' ? 'Detecting…' : 'Detect again'}
+              <button type="button" className="shrink-0 text-xs font-medium text-primary-text hover:underline" onClick={() => run('detect', () => post('/admin/cloudflare/detect').then(() => cf.refetch()), 'Worker detectado')}>
+                {busy === 'detect' ? 'Detectando…' : 'Detectar de novo'}
               </button>
             </dd>
-            <dt className="text-faint">D1 database</dt>
+            <dt className="text-faint">Banco de dados D1</dt>
             <dd className="truncate font-mono text-xs">{data?.worker?.d1Id ?? '–'}</dd>
           </dl>
           <div className="border-t border-border pt-3">
-            <div className="mb-1 text-xs font-medium text-faint">Permissions</div>
-            {data?.permissions.length ? <PermissionList permissions={data.permissions} compact /> : <div className="text-[13px] text-muted">Unavailable.</div>}
+            <div className="mb-1 text-xs font-medium text-faint">Permissões</div>
+            {data?.permissions.length ? <PermissionList permissions={data.permissions} compact /> : <div className="text-[13px] text-muted">Indisponível.</div>}
           </div>
         </div>
       )}
@@ -652,7 +652,7 @@ function StorageSection() {
   return (
     <section id="storage" className="scroll-mt-6">
       <Card>
-        <CardHeader icon={<HardDrive />} title="Attachment storage" description={s?.mode === 'r2' ? 'Attachments are on' : 'Text-only mode'} />
+        <CardHeader icon={<HardDrive />} title="Armazenamento de anexos" description={s?.mode === 'r2' ? 'Anexos ativados' : 'Modo somente texto'} />
         {storage.isLoading ? (
           <PageSpinner />
         ) : (
@@ -661,9 +661,9 @@ function StorageSection() {
               <div className="grid">
                 <SegmentedControl
                   value={s.mode}
-                  onChange={(mode) => run('mode', () => post('/admin/storage/mode', { mode }).then(refresh), mode === 'r2' ? 'Attachments on' : 'Text-only mode on')}
+                  onChange={(mode) => run('mode', () => post('/admin/storage/mode', { mode }).then(refresh), mode === 'r2' ? 'Anexos ativados' : 'Modo somente texto ativado')}
                   options={[
-                    { value: 'text', label: 'Text-only' },
+                    { value: 'text', label: 'Somente texto' },
                     { value: 'r2', label: 'R2' },
                   ]}
                 />
@@ -671,14 +671,14 @@ function StorageSection() {
             )}
             <p className="text-[13px] leading-relaxed text-muted text-pretty">
               {s?.mode === 'r2'
-                ? `New mail is kept in full in the R2 bucket "${s.bucket}". You can attach files when composing.`
-                : "Message text is stored in D1. Attachments are listed but not kept (except on small messages), and you can't attach files when composing. R2's free tier includes 10 GB."}
+                ? `Os e-mails novos são guardados por inteiro no bucket R2 "${s.bucket}". Você pode anexar arquivos ao escrever.`
+                : 'O texto das mensagens fica no D1. Os anexos são listados, mas não guardados (exceto em mensagens pequenas), e não é possível anexar arquivos ao escrever. O plano gratuito do R2 inclui 10 GB.'}
             </p>
             {s?.configured && (
               <div className="flex flex-wrap items-center gap-2.5 text-[12.5px]">
-                <StatusPill tone="success">Connected</StatusPill>
+                <StatusPill tone="success">Conectado</StatusPill>
                 <span className="min-w-0 flex-1 truncate text-muted">
-                  Bucket {s.bucket} · key {s.accessKeyId}
+                  Bucket {s.bucket} · chave {s.accessKeyId}
                 </span>
                 <Button
                   size="xs"
@@ -690,40 +690,40 @@ function StorageSection() {
                         const r = await post<{ ok: boolean; message?: string }>('/admin/storage/test');
                         if (!r.ok) throw new Error(r.message);
                       },
-                      'R2 works',
+                      'O R2 funciona',
                     )
                   }
                 >
-                  Test
+                  Testar
                 </Button>
               </div>
             )}
             <ol className="flex flex-col gap-4">
-              <SetupStep n={1} title="Enable R2 on your Cloudflare account" done={s?.r2Enabled === true}>
-                R2 has a free tier (10 GB), but Cloudflare asks for a payment method before turning it on.{' '}
+              <SetupStep n={1} title="Ative o R2 na sua conta da Cloudflare" done={s?.r2Enabled === true}>
+                O R2 tem um plano gratuito (10 GB), mas a Cloudflare pede uma forma de pagamento antes de ativá-lo.{' '}
                 <a href={dash} target="_blank" rel="noreferrer" className={link}>
-                  Open R2 <ExternalLink className="h-3 w-3" />
+                  Abrir o R2 <ExternalLink className="h-3 w-3" />
                 </a>
-                {s?.r2Enabled === false && <div className="mt-1 text-warning">R2 is not enabled on this account yet.</div>}
+                {s?.r2Enabled === false && <div className="mt-1 text-warning">O R2 ainda não está ativado nesta conta.</div>}
               </SetupStep>
-              <SetupStep n={2} title="Create a bucket" done={s?.configured || s?.buckets?.includes(bucket)}>
+              <SetupStep n={2} title="Crie um bucket" done={s?.configured || s?.buckets?.includes(bucket)}>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  <Input value={bucket} onChange={(e) => setBucket(e.target.value.toLowerCase())} className="max-w-60 font-mono text-xs" aria-label="Bucket name" />
+                  <Input value={bucket} onChange={(e) => setBucket(e.target.value.toLowerCase())} className="max-w-60 font-mono text-xs" aria-label="Nome do bucket" />
                   {s?.buckets?.includes(bucket) ? (
-                    <span className="self-center text-xs text-muted">This bucket exists. Next, its keys.</span>
+                    <span className="self-center text-xs text-muted">Este bucket já existe. Agora, as chaves dele.</span>
                   ) : s?.bucketPermission ? (
-                    <Button size="sm" className="h-9" loading={busy === 'bucket'} onClick={() => run('bucket', () => post('/admin/storage/bucket', { bucket }).then(refresh), `Bucket ${bucket} is ready`)}>
-                      Create it for me
+                    <Button size="sm" className="h-9" loading={busy === 'bucket'} onClick={() => run('bucket', () => post('/admin/storage/bucket', { bucket }).then(refresh), `O bucket ${bucket} está pronto`)}>
+                      Criar para mim
                     </Button>
                   ) : (
-                    <span className="self-center text-xs text-muted">Create it in the R2 dashboard (the token lacks R2 permission), then enter its name here.</span>
+                    <span className="self-center text-xs text-muted">Crie-o no painel do R2 (o token não tem permissão para o R2) e depois informe o nome dele aqui.</span>
                   )}
                 </div>
               </SetupStep>
-              <SetupStep n={3} title="Create an R2 API token and paste its S3 keys" done={s?.configured}>
-                Permission: <b className="font-medium text-fg">Object Read &amp; Write</b>, scoped to that bucket.{' '}
+              <SetupStep n={3} title="Crie um token de API do R2 e cole as chaves S3" done={s?.configured}>
+                Permissão: <b className="font-medium text-fg">Object Read &amp; Write</b>, restrita a esse bucket.{' '}
                 <a href={`${dash}/api-tokens`} target="_blank" rel="noreferrer" className={link}>
-                  Open R2 API tokens <ExternalLink className="h-3 w-3" />
+                  Abrir os tokens de API do R2 <ExternalLink className="h-3 w-3" />
                 </a>
                 <form
                   className="mt-3 grid gap-2.5"
@@ -736,7 +736,7 @@ function StorageSection() {
                           setSecret('');
                           refresh();
                         }),
-                      'Attachments are on',
+                      'Anexos ativados',
                     );
                   }}
                 >
@@ -744,13 +744,13 @@ function StorageSection() {
                   <Input type="password" value={secret} onChange={(e) => setSecret(e.target.value)} placeholder="Secret Access Key" required />
                   <div>
                     <Button type="submit" variant="primary" loading={busy === 'connect'}>
-                      Check and turn on
+                      Verificar e ativar
                     </Button>
                   </div>
                 </form>
               </SetupStep>
             </ol>
-            <p className="text-xs text-faint text-pretty">The keys are stored encrypted in D1 and used through R2's S3 API, so redeploys never undo this. Mail that arrived in text-only mode stays text-only.</p>
+            <p className="text-xs text-faint text-pretty">As chaves ficam criptografadas no D1 e são usadas pela API S3 do R2, então novas implantações nunca desfazem isto. Os e-mails que chegaram no modo somente texto continuam somente texto.</p>
           </div>
         )}
       </Card>

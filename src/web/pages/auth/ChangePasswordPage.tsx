@@ -16,7 +16,7 @@ export function ChangePasswordPage({ forced }: { forced?: boolean }) {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (next !== confirm) return setError('The passwords do not match.');
+    if (next !== confirm) return setError('As senhas não coincidem.');
     setBusy(true);
     setError('');
     try {
@@ -29,18 +29,18 @@ export function ChangePasswordPage({ forced }: { forced?: boolean }) {
   };
 
   return (
-    <AuthLayout title="Choose your password" subtitle={forced ? 'Your account was created with a temporary password. Pick your own to continue.' : undefined}>
+    <AuthLayout title="Escolha sua senha" subtitle={forced ? 'Sua conta foi criada com uma senha temporária. Escolha a sua para continuar.' : undefined}>
       <form onSubmit={submit} className="space-y-4">
         {error && <Alert tone="danger">{error}</Alert>}
-        <Field label="New password" id="next" hint="At least 10 characters. A short sentence works well.">
+        <Field label="Nova senha" id="next" hint="Pelo menos 10 caracteres. Uma frase curta funciona bem.">
           <PasswordInput id="next" autoComplete="new-password" autoFocus required value={next} onChange={(e) => setNext(e.target.value)} />
         </Field>
         <PasswordStrength password={next} />
-        <Field label="Confirm password" id="confirm">
+        <Field label="Confirmar senha" id="confirm">
           <PasswordInput id="confirm" autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} />
         </Field>
         <Button type="submit" variant="primary" size="lg" className="w-full justify-center" loading={busy}>
-          Save password
+          Salvar senha
         </Button>
       </form>
     </AuthLayout>

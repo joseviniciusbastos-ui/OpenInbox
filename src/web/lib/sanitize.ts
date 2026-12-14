@@ -224,11 +224,11 @@ export function splitQuoted(text: string): { main: string; quoted: string } {
   let cut = lines.length;
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i].trim();
-    if (/^On .{4,200} wrote:$/i.test(l) || (/^>/.test(l) && lines.slice(i).filter((x) => x.trim()).every((x) => /^>/.test(x.trim()) || /^On .+wrote:$/i.test(x.trim())))) {
+    if (/^(?:On|Em) .{4,200} (?:wrote|escreveu):$/i.test(l) || (/^>/.test(l) && lines.slice(i).filter((x) => x.trim()).every((x) => /^>/.test(x.trim()) || /^(?:On|Em) .+(?:wrote|escreveu):$/i.test(x.trim())))) {
       cut = i;
       break;
     }
-    if (/^-{2,} ?Original Message ?-{2,}$/i.test(l) || /^_{10,}$/.test(l)) {
+    if (/^-{2,} ?(?:Original Message|Mensagem original) ?-{2,}$/i.test(l) || /^_{10,}$/.test(l)) {
       cut = i;
       break;
     }

@@ -29,8 +29,8 @@ export function TwoFactorPage() {
 
   return (
     <AuthLayout
-      title="Two-factor authentication"
-      subtitle="Enter the 6-digit code from your authenticator app, or one of your recovery codes."
+      title="Verificação em duas etapas"
+      subtitle="Digite o código de 6 dígitos do seu aplicativo autenticador ou um dos seus códigos de recuperação."
       footer={
         <button
           type="button"
@@ -40,17 +40,17 @@ export function TwoFactorPage() {
             qc.invalidateQueries({ queryKey: ['session'] });
           }}
         >
-          Use a different account
+          Usar outra conta
         </button>
       }
     >
       <form onSubmit={submit} className="space-y-4">
         {error && <Alert tone="danger">{error}</Alert>}
-        <Field label="Code" id="code">
+        <Field label="Código" id="code">
           <Input id="code" inputMode="numeric" autoComplete="one-time-code" autoFocus required value={code} onChange={(e) => setCode(e.target.value)} placeholder="123 456" className="text-center font-mono text-lg tracking-widest" />
         </Field>
         <Button type="submit" variant="primary" size="lg" className="w-full justify-center" loading={busy}>
-          Verify
+          Verificar
         </Button>
       </form>
     </AuthLayout>

@@ -13,19 +13,19 @@ import { PickTimeDialog } from './PickTimeDialog';
 import { useThreadActions, useThreads, type Action, type ActionOpts, type BulkProgress } from './data';
 
 const OPERATORS: [string, string][] = [
-  ['from:', 'Sender name or address'],
-  ['to:', 'Recipient'],
-  ['subject:', 'Words in the subject'],
-  ['has:attachment', 'Only with files'],
-  ['is:unread', 'Unread conversations'],
-  ['in:anywhere', 'Include Archive, Spam, Trash'],
-  ['before:2026-01-31', 'Also after:'],
+  ['from:', 'Nome ou endereço do remetente'],
+  ['to:', 'Destinatário'],
+  ['subject:', 'Palavras do assunto'],
+  ['has:attachment', 'Somente com anexos'],
+  ['is:unread', 'Conversas não lidas'],
+  ['in:anywhere', 'Inclui Arquivados, Spam e Lixeira'],
+  ['before:2026-01-31', 'Veja também after:'],
 ];
 
 const RECENT_KEY = 'oi.recentSearches';
 
 function timeHint(at: number): string {
-  return new Date(at).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+  return new Date(at).toLocaleString('pt-BR', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
 }
 
 export function ThreadList({
@@ -126,9 +126,9 @@ export function ThreadList({
     setSelected(n);
   };
   const allSelected = allMatching || (list.length > 0 && list.every((t) => selected.has(t.id)));
-  const title = view.startsWith('label-') ? (labelsById.get(Number(view.slice(6)))?.name ?? 'Label') : (VIEW_LABELS[view] ?? view);
-  const mailboxName = mailbox === 'all' ? (mailboxes.length > 1 ? 'All inboxes' : '') : (mailboxes.find((m) => String(m.id) === mailbox)?.address ?? '');
-  const heading = view === 'search' ? `Results for “${query}”` : title;
+  const title = view.startsWith('label-') ? (labelsById.get(Number(view.slice(6)))?.name ?? 'Etiqueta') : (VIEW_LABELS[view] ?? view);
+  const mailboxName = mailbox === 'all' ? (mailboxes.length > 1 ? 'Todas as caixas' : '') : (mailboxes.find((m) => String(m.id) === mailbox)?.address ?? '');
+  const heading = view === 'search' ? `Resultados para “${query}”` : title;
   // The whole view can be selected once everything loaded is ticked and more remains on the server.
   const offerAll = allSelected && !!q.hasNextPage && view !== 'search' && view !== 'scheduled';
   const total = matchCount ? `${matchCount.count.toLocaleString()}${matchCount.capped ? '+' : ''}` : null;
@@ -160,8 +160,8 @@ export function ThreadList({
               onChange={(e) => setSearch(e.target.value)}
               onFocus={() => setSearchOpen(true)}
               onBlur={() => setSearchOpen(false)}
-              placeholder="Search mail"
-              aria-label="Search mail"
+              placeholder="Buscar e-mails"
+              aria-label="Buscar e-mails"
               className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-faint md:text-[13px]"
               onKeyDown={(e) => {
                 if (e.key === 'Escape') {
@@ -180,7 +180,7 @@ export function ThreadList({
                   setSearch('');
                   onSearch('');
                 }}
-                aria-label="Clear search"
+                aria-label="Limpar busca"
               >
                 <X className="h-[13px] w-[13px]" />
               </button>
@@ -190,13 +190,13 @@ export function ThreadList({
               </span>
             )}
           </div>
-          <button type="button" onClick={onCompose} className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary text-primary-fg md:hidden" aria-label="Compose">
+          <button type="button" onClick={onCompose} className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary text-primary-fg md:hidden" aria-label="Escrever">
             <SquarePen className="h-[18px] w-[18px]" />
           </button>
         </form>
         {searchOpen && (
           <div className="absolute top-full right-3 left-3 z-20 -mt-1 rounded-[10px] border border-border bg-surface p-1.5 text-[13px] shadow-pop animate-fade-in" onMouseDown={(e) => e.preventDefault()}>
-            <div className="px-2 pt-1.5 pb-1 text-[11.5px] font-medium text-faint">Search operators</div>
+            <div className="px-2 pt-1.5 pb-1 text-[11.5px] font-medium text-faint">Operadores de busca</div>
             {OPERATORS.map(([op, d]) => (
               <button
                 key={op}
@@ -217,7 +217,7 @@ export function ThreadList({
                 <div className="mx-0.5 my-1.5 h-px bg-border" />
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-2 pt-1 pb-1.5 text-xs text-faint">
                   <Clock className="h-[13px] w-[13px]" />
-                  Recent:
+                  Recentes:
                   {recent.map((r, i) => (
                     <span key={r} className="flex items-center gap-2">
                       {i > 0 && <span>·</span>}
@@ -242,27 +242,27 @@ export function ThreadList({
 
       {ids.length || allMatching ? (
         <div className="flex h-10 shrink-0 items-center gap-0.5 border-y border-border bg-primary-soft pr-2 pl-3.5 md:border-t-0">
-          <Tick checked={allSelected} indeterminate={!allSelected} onChange={(v) => setSelected(v ? new Set(list.map((t) => t.id)) : new Set())} label="Select all" className="mr-2" />
-          <span className="flex-1 truncate text-[13px] font-semibold text-primary-text">{allMatching ? (total ? `All ${total} selected` : 'All selected') : `${ids.length} selected`}</span>
-          <IconButton label="Archive" shortcut="E" onClick={() => bulk('archive', {}, 'Archived')} icon={<Archive />} className="h-7 w-7" />
+          <Tick checked={allSelected} indeterminate={!allSelected} onChange={(v) => setSelected(v ? new Set(list.map((t) => t.id)) : new Set())} label="Selecionar tudo" className="mr-2" />
+          <span className="flex-1 truncate text-[13px] font-semibold text-primary-text">{allMatching ? (total ? `Todas as ${total} selecionadas` : 'Todas selecionadas') : (ids.length === 1 ? '1 selecionada' : `${ids.length} selecionadas`)}</span>
+          <IconButton label="Arquivar" shortcut="E" onClick={() => bulk('archive', {}, 'Conversas arquivadas')} icon={<Archive />} className="h-7 w-7" />
           <IconButton
-            label={view === 'trash' ? 'Delete forever' : 'Delete'}
+            label={view === 'trash' ? 'Excluir permanentemente' : 'Excluir'}
             shortcut="#"
-            onClick={() => bulk(view === 'trash' ? 'delete' : 'trash', {}, view === 'trash' ? 'Deleted forever' : 'Moved to Trash')}
+            onClick={() => bulk(view === 'trash' ? 'delete' : 'trash', {}, view === 'trash' ? 'Excluídas permanentemente' : 'Movidas para a Lixeira')}
             icon={<Trash2 />}
             className="h-7 w-7"
           />
-          <IconButton label="Report spam" shortcut="!" onClick={() => bulk('spam', {}, 'Marked as spam')} icon={<OctagonAlert />} className="h-7 w-7" />
-          <IconButton label="Mark read" onClick={() => bulk('read')} icon={<MailOpen />} className="h-7 w-7" />
-          <IconButton label="Mark unread" onClick={() => bulk('unread')} icon={<Mail />} className="h-7 w-7" />
-          {view !== 'inbox' && <IconButton label="Move to Inbox" onClick={() => bulk('inbox', {}, 'Moved to Inbox')} icon={<Inbox />} className="h-7 w-7" />}
+          <IconButton label="Denunciar spam" shortcut="!" onClick={() => bulk('spam', {}, 'Marcadas como spam')} icon={<OctagonAlert />} className="h-7 w-7" />
+          <IconButton label="Marcar como lida" onClick={() => bulk('read')} icon={<MailOpen />} className="h-7 w-7" />
+          <IconButton label="Marcar como não lida" onClick={() => bulk('unread')} icon={<Mail />} className="h-7 w-7" />
+          {view !== 'inbox' && <IconButton label="Mover para a Caixa de entrada" onClick={() => bulk('inbox', {}, 'Movidas para a Caixa de entrada')} icon={<Inbox />} className="h-7 w-7" />}
           <Menu
             className="w-[250px]"
             trigger={({ onClick, open }) => (
               <button
                 type="button"
                 onClick={onClick}
-                aria-label="Snooze"
+                aria-label="Adiar"
                 className={cn('flex h-7 items-center gap-[3px] rounded-[7px] px-1.5 text-muted hover:text-fg', open && 'bg-surface text-fg shadow-card')}
               >
                 <AlarmClock className="h-[15px] w-[15px]" />
@@ -270,15 +270,15 @@ export function ThreadList({
               </button>
             )}
           >
-            <MenuLabel>Snooze until</MenuLabel>
+            <MenuLabel>Adiar até</MenuLabel>
             {snoozePresets().map((p) => (
-              <MenuItem key={p.label} onClick={() => bulk('snooze', { until: p.at }, 'Snoozed')} hint={timeHint(p.at)}>
+              <MenuItem key={p.label} onClick={() => bulk('snooze', { until: p.at }, 'Conversas adiadas')} hint={timeHint(p.at)}>
                 {p.label}
               </MenuItem>
             ))}
             <MenuSeparator />
             <MenuItem icon={<CalendarClock />} onClick={() => setPickSnooze(true)}>
-              Pick date and time…
+              Escolher data e hora…
             </MenuItem>
           </Menu>
         </div>
@@ -287,23 +287,23 @@ export function ThreadList({
           <LoaderCircle className="h-3.5 w-3.5 shrink-0 animate-spin text-primary-text" />
           <span className="truncate">
             {progress.verb} {progress.done.toLocaleString()}
-            {progress.total !== null && ` of ${progress.total.toLocaleString()}`}…
+            {progress.total !== null && ` de ${progress.total.toLocaleString()}`}…
           </span>
         </div>
       ) : (
         // One heading for both layouts: large on phones, a compact list header on desktop.
         <div className="flex shrink-0 items-baseline gap-2.5 px-[18px] pt-1.5 pb-2.5 md:h-10 md:items-center md:border-b md:border-border md:pt-0 md:pr-2.5 md:pb-0 md:pl-3.5">
-          <Tick checked={false} onChange={(v) => v && setSelected(new Set(list.map((t) => t.id)))} label="Select all" className="max-md:hidden" />
+          <Tick checked={false} onChange={(v) => v && setSelected(new Set(list.map((t) => t.id)))} label="Selecionar tudo" className="max-md:hidden" />
           <div className="min-w-0 flex-1 truncate text-xl font-semibold tracking-[-0.02em] md:text-[13px] md:tracking-normal">
             {heading}
             {mailboxName && <span className="text-[13px] font-normal tracking-normal text-faint max-md:ml-2 md:before:content-['_·_']">{mailboxName}</span>}
           </div>
           {(view === 'spam' || view === 'trash') && list.length > 0 && (
             <Button size="xs" variant="ghost" className="hover:text-danger" onClick={() => setConfirmEmpty(true)}>
-              Empty {view}
+              Esvaziar {view === 'trash' ? 'Lixeira' : 'Spam'}
             </Button>
           )}
-          <IconButton label="Refresh" onClick={() => q.refetch()} icon={<RefreshCw className={cn(q.isFetching && 'animate-spin text-primary-text')} />} className="h-7 w-7 max-md:hidden" />
+          <IconButton label="Atualizar" onClick={() => q.refetch()} icon={<RefreshCw className={cn(q.isFetching && 'animate-spin text-primary-text')} />} className="h-7 w-7 max-md:hidden" />
         </div>
       )}
 
@@ -312,17 +312,17 @@ export function ThreadList({
           {allMatching ? (
             <>
               <span>
-                All {total ? `${total} ` : ''}conversations in {title} are selected.
+                {total ? `Todas as ${total} conversas` : 'Todas as conversas'} em {title} estão selecionadas.
               </span>
               <button type="button" className="font-medium text-primary-text hover:underline" onClick={() => setSelected(new Set())}>
-                Clear selection
+                Limpar seleção
               </button>
             </>
           ) : (
             <>
-              <span>All {list.length.toLocaleString()} loaded conversations are selected.</span>
+              <span>Todas as {list.length.toLocaleString()} conversas carregadas estão selecionadas.</span>
               <button type="button" className="font-medium text-primary-text hover:underline" onClick={() => setAllMatching(true)}>
-                Select all {total ? `${total} ` : ''}conversations in {title}
+                Selecionar {total ? `todas as ${total} conversas` : 'todas as conversas'} em {title}
               </button>
             </>
           )}
@@ -351,7 +351,7 @@ export function ThreadList({
             })}
             <div className="flex h-11 items-center justify-center gap-2 text-[12.5px] text-faint">
               <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
-              Loading…
+              Carregando…
             </div>
           </div>
         ) : list.length === 0 ? (
@@ -360,13 +360,13 @@ export function ThreadList({
               <div className="mb-4 grid h-12 w-12 place-items-center rounded-[14px] bg-surface-2 text-muted">
                 <SearchX className="h-[22px] w-[22px]" />
               </div>
-              <div className="text-[15px] font-semibold">No results</div>
-              <div className="mt-1 text-[13px] text-muted text-pretty">Nothing matches. Try fewer words, or widen the search.</div>
+              <div className="text-[15px] font-semibold">Nenhum resultado</div>
+              <div className="mt-1 text-[13px] text-muted text-pretty">Nada corresponde à busca. Tente menos palavras ou amplie a busca.</div>
               <div className="mt-5 flex w-full max-w-[300px] flex-col gap-2 rounded-[10px] border border-border bg-surface px-3.5 py-3 text-left text-[12.5px] text-muted">
                 {[
-                  ['in:anywhere', 'Include Archive, Spam, Trash'],
-                  ['from:ann', 'Matches name or address'],
-                  ['has:attachment', 'Only with files'],
+                  ['in:anywhere', 'Inclui Arquivados, Spam e Lixeira'],
+                  ['from:ana', 'Corresponde a nome ou endereço'],
+                  ['has:attachment', 'Somente com anexos'],
                 ].map(([op, d]) => (
                   <div key={op} className="flex gap-2.5">
                     <span className="min-w-24 font-mono text-xs leading-[18px] font-medium text-primary-text">{op}</span>
@@ -380,8 +380,8 @@ export function ThreadList({
               <div className={cn('mb-4 grid h-12 w-12 place-items-center rounded-[14px]', view === 'inbox' ? 'bg-success-soft text-success' : 'bg-surface-2 text-muted')}>
                 {view === 'inbox' ? <CircleCheck className="h-[22px] w-[22px]" /> : <Inbox className="h-[22px] w-[22px]" />}
               </div>
-              <div className="text-[15px] font-semibold">{view === 'inbox' ? 'Inbox zero' : 'Nothing here'}</div>
-              {view === 'inbox' && <div className="mt-1 text-[13px] text-muted">New mail shows up here automatically.</div>}
+              <div className="text-[15px] font-semibold">{view === 'inbox' ? 'Caixa de entrada vazia' : 'Nada por aqui'}</div>
+              {view === 'inbox' && <div className="mt-1 text-[13px] text-muted">Novos e-mails aparecem aqui automaticamente.</div>}
             </div>
           )
         ) : (
@@ -412,7 +412,7 @@ export function ThreadList({
                   <button
                     type="button"
                     className="shrink-0 md:hidden"
-                    aria-label={isSelected ? 'Deselect' : 'Select'}
+                    aria-label={isSelected ? 'Desmarcar' : 'Selecionar'}
                     onClick={(e) => {
                       e.stopPropagation();
                       toggle(t.id);
@@ -427,10 +427,10 @@ export function ThreadList({
                     )}
                   </button>
                   <div className="hidden flex-col items-center gap-[9px] pt-0.5 md:flex">
-                    <Tick checked={isSelected} onChange={() => toggle(t.id)} label="Select" />
+                    <Tick checked={isSelected} onChange={() => toggle(t.id)} label="Selecionar" />
                     <button
                       type="button"
-                      aria-label={t.starred ? 'Unstar' : 'Star'}
+                      aria-label={t.starred ? 'Remover estrela' : 'Marcar com estrela'}
                       onClick={(e) => {
                         e.stopPropagation();
                         act([t.id], t.starred ? 'unstar' : 'star');
@@ -444,11 +444,11 @@ export function ThreadList({
                       <span className={cn('min-w-0 flex-1 truncate', unread ? 'font-semibold' : 'font-medium', strong ? 'text-fg' : 'text-muted')}>
                         {t.draftCount > 0 && (
                           <>
-                            <span className="font-semibold text-danger">Draft</span>
+                            <span className="font-semibold text-danger">Rascunho</span>
                             <span className="text-faint">, </span>
                           </>
                         )}
-                        {participants || '(unknown)'}
+                        {participants || '(desconhecido)'}
                         {t.messageCount > 1 && <span className="ml-1.5 text-xs font-normal text-faint">{t.messageCount}</span>}
                       </span>
                       {t.hasAttachments && <Paperclip className="h-[13px] w-[13px] shrink-0 text-faint" />}
@@ -457,7 +457,7 @@ export function ThreadList({
                         {listDate(view === 'sent' && t.lastSentAt ? t.lastSentAt : view === 'snoozed' && t.snoozedUntil ? t.snoozedUntil : t.lastMessageAt)}
                       </span>
                     </div>
-                    <div className={cn('truncate text-[13.5px] leading-[19px] md:text-[13px]', unread ? 'font-semibold' : 'font-[450]', strong ? 'text-fg' : 'text-muted')}>{t.subject || '(no subject)'}</div>
+                    <div className={cn('truncate text-[13.5px] leading-[19px] md:text-[13px]', unread ? 'font-semibold' : 'font-[450]', strong ? 'text-fg' : 'text-muted')}>{t.subject || '(sem assunto)'}</div>
                     <div className="flex min-w-0 items-center gap-[5px] text-[13px] leading-[19px]">
                       {t.labels.slice(0, 3).map((id) => {
                         const l = labelsById.get(id);
@@ -479,7 +479,7 @@ export function ThreadList({
         {q.isFetchingNextPage && (
           <div className="flex items-center justify-center gap-2 pb-4 text-[12.5px] text-faint">
             <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
-            Loading…
+            Carregando…
           </div>
         )}
       </div>
@@ -487,25 +487,25 @@ export function ThreadList({
       <PickTimeDialog
         open={pickSnooze}
         onClose={() => setPickSnooze(false)}
-        title="Snooze until"
-        description="The conversation leaves the inbox and comes back at this time."
-        confirmLabel="Snooze"
-        onPick={(at) => bulk('snooze', { until: at }, 'Snoozed')}
+        title="Adiar até"
+        description="A conversa sai da caixa de entrada e volta neste horário."
+        confirmLabel="Adiar"
+        onPick={(at) => bulk('snooze', { until: at }, 'Conversas adiadas')}
       />
       <ConfirmDialog
         open={confirmEmpty}
         onClose={() => setConfirmEmpty(false)}
         icon={<Trash2 />}
         danger
-        title={`Empty ${view}?`}
-        confirmLabel="Delete forever"
+        title={`Esvaziar ${view === 'trash' ? 'a Lixeira' : 'o Spam'}?`}
+        confirmLabel="Excluir permanentemente"
         onConfirm={() => {
           setConfirmEmpty(false);
           // Everything in the view, not only the loaded rows.
-          onBulk('delete', {}, 'Deleted forever', true);
+          onBulk('delete', {}, 'Excluídas permanentemente', true);
         }}
       >
-        {emptyCount ? `The ${emptyCount} conversations` : 'All conversations'} in {title} are deleted forever. This can't be undone.
+        {emptyCount ? `As ${emptyCount} conversas` : 'Todas as conversas'} em {title} serão excluídas permanentemente. Esta ação não pode ser desfeita.
       </ConfirmDialog>
     </div>
   );

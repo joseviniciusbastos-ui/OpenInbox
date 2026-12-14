@@ -34,12 +34,12 @@ interface Filter {
 export type MailSection = 'signature' | 'auto-reply' | 'forwarding' | 'labels' | 'filters' | 'import-export';
 
 export const MAIL_SECTIONS: { id: MailSection; label: string; description: string }[] = [
-  { id: 'signature', label: 'Signature', description: 'Your sender name and the signature added to new messages and replies.' },
-  { id: 'auto-reply', label: 'Auto-reply', description: "Answer incoming mail automatically, for example while you're away. Each sender gets it at most once every 4 days; mailing lists never do." },
-  { id: 'forwarding', label: 'Forwarding', description: 'Keep a copy here and forward every message to another address. Forwarding goes through Cloudflare, not your sending quota.' },
-  { id: 'labels', label: 'Labels', description: 'Organize conversations. Filters can apply labels automatically.' },
-  { id: 'filters', label: 'Filters', description: 'Rules applied to new mail as it arrives, in order.' },
-  { id: 'import-export', label: 'Import & export', description: 'Bring mail from another account as .eml files, or download everything in this inbox as a zip of .eml files.' },
+  { id: 'signature', label: 'Assinatura', description: 'Seu nome de remetente e a assinatura adicionada às novas mensagens e respostas.' },
+  { id: 'auto-reply', label: 'Resposta automática', description: 'Responde automaticamente às mensagens recebidas, por exemplo enquanto você estiver ausente. Cada remetente recebe a resposta no máximo uma vez a cada 4 dias; listas de e-mail nunca recebem.' },
+  { id: 'forwarding', label: 'Encaminhamento', description: 'Mantém uma cópia aqui e encaminha cada mensagem para outro endereço. O encaminhamento passa pela Cloudflare e não consome sua cota de envio.' },
+  { id: 'labels', label: 'Etiquetas', description: 'Organize as conversas. Os filtros podem aplicar etiquetas automaticamente.' },
+  { id: 'filters', label: 'Filtros', description: 'Regras aplicadas às novas mensagens assim que chegam, em ordem.' },
+  { id: 'import-export', label: 'Importar e exportar', description: 'Traga mensagens de outra conta como arquivos .eml ou baixe tudo desta caixa em um zip de arquivos .eml.' },
 ];
 
 // One mail section for one inbox. The inbox comes from ?inbox= so the choice survives switching
@@ -49,7 +49,7 @@ export function MailboxSettings({ section }: { section: MailSection }) {
   const [params, setParams] = useSearchParams();
   const meta = MAIL_SECTIONS.find((s) => s.id === section)!;
   if (boxes.isLoading) return <PageSpinner />;
-  if (!boxes.data?.length) return <EmptyState title="No inboxes">Ask an admin to give you access to an inbox.</EmptyState>;
+  if (!boxes.data?.length) return <EmptyState title="Nenhuma caixa">Peça a um administrador para liberar seu acesso a uma caixa.</EmptyState>;
   const box = boxes.data.find((b) => b.id === Number(params.get('inbox'))) ?? boxes.data[0];
   return (
     <div className="space-y-6">
@@ -58,7 +58,7 @@ export function MailboxSettings({ section }: { section: MailSection }) {
         description={meta.description}
         actions={
           boxes.data.length > 1 && (
-            <Select value={box.id} onChange={(e) => setParams({ inbox: e.target.value }, { replace: true })} className="min-w-64" aria-label="Inbox">
+            <Select value={box.id} onChange={(e) => setParams({ inbox: e.target.value }, { replace: true })} className="min-w-64" aria-label="Caixa">
               {boxes.data.map((b) => (
                 <option key={b.id} value={b.id}>
                   {b.address}
@@ -101,23 +101,23 @@ function Signature({ box }: { box: Mailbox }) {
   if (!s) return <PageSpinner />;
   return (
     <Card>
-      <CardHeader icon={<PenLine className="h-5 w-5" />} title="Name and signature" description={box.canSend ? undefined : 'You can read this inbox but not send from it.'} />
+      <CardHeader icon={<PenLine className="h-5 w-5" />} title="Nome e assinatura" description={box.canSend ? undefined : 'Você pode ler esta caixa, mas não pode enviar por ela.'} />
       <div className="space-y-4 p-5">
-        <Field label="Sender name">
+        <Field label="Nome do remetente">
           <Input value={s.displayName} onChange={(e) => setS({ ...s, displayName: e.target.value })} disabled={!box.canSend} />
         </Field>
-        <Field label="Signature" hint="Plain text or HTML, such as a signature from a generator. Tables, images, links and styles are kept; scripts and positioning are removed.">
+        <Field label="Assinatura" hint="Texto simples ou HTML, como uma assinatura de um gerador. Tabelas, imagens, links e estilos são mantidos; scripts e posicionamento são removidos.">
           <Textarea value={s.signature} onChange={(e) => setS({ ...s, signature: e.target.value })} rows={4} className="font-mono text-[13px]" disabled={!box.canSend} />
         </Field>
         {s.signature && (
           <div>
-            <div className="mb-1.5 text-[12.5px] font-medium">Preview</div>
+            <div className="mb-1.5 text-[12.5px] font-medium">Pré-visualização</div>
             <div className="rounded-lg border border-border bg-surface-2 p-3 text-[13px]" dangerouslySetInnerHTML={{ __html: cleanSignature(s.signature) }} />
           </div>
         )}
         <div className="flex justify-end">
-          <Button variant="primary" disabled={!box.canSend} loading={busy === 'sig'} onClick={() => save('sig', { displayName: s.displayName, signature: cleanSignature(s.signature) }, 'Saved')}>
-            Save
+          <Button variant="primary" disabled={!box.canSend} loading={busy === 'sig'} onClick={() => save('sig', { displayName: s.displayName, signature: cleanSignature(s.signature) }, 'Salvo')}>
+            Salvar
           </Button>
         </div>
       </div>
@@ -134,29 +134,29 @@ function AutoReply({ box }: { box: Mailbox }) {
     <Card>
       <CardHeader
         icon={<CalendarClock className="h-5 w-5" />}
-        title="Send an automatic reply"
-        description={reply.enabled ? 'On. Save to apply your changes.' : 'Off'}
-        action={<Switch checked={reply.enabled} onChange={(v) => setS({ ...s, autoReply: { ...reply, enabled: v } })} disabled={!box.canSend} label="Auto-reply" />}
+        title="Enviar resposta automática"
+        description={reply.enabled ? 'Ativada. Salve para aplicar as alterações.' : 'Desativada'}
+        action={<Switch checked={reply.enabled} onChange={(v) => setS({ ...s, autoReply: { ...reply, enabled: v } })} disabled={!box.canSend} label="Resposta automática" />}
       />
       <div className="space-y-4 p-5">
-        <Field label="Subject" hint="Leave empty to use “Re: <their subject>”.">
+        <Field label="Assunto" hint="Deixe em branco para usar “Re: <assunto da mensagem recebida>”.">
           <Input value={reply.subject} onChange={(e) => setS({ ...s, autoReply: { ...reply, subject: e.target.value } })} />
         </Field>
-        <Field label="Message">
-          <Textarea value={reply.body} onChange={(e) => setS({ ...s, autoReply: { ...reply, body: e.target.value } })} rows={4} placeholder="Thanks for your email. I'm away until Monday and will reply when I'm back." />
+        <Field label="Mensagem">
+          <Textarea value={reply.body} onChange={(e) => setS({ ...s, autoReply: { ...reply, body: e.target.value } })} rows={4} placeholder="Obrigado pela mensagem. Estou ausente até segunda-feira e responderei assim que voltar." />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Start (optional)">
+          <Field label="Início (opcional)">
             <Input type="datetime-local" value={toLocal(reply.startAt)} onChange={(e) => setS({ ...s, autoReply: { ...reply, startAt: e.target.value ? new Date(e.target.value).getTime() : null } })} />
           </Field>
-          <Field label="End (optional)">
+          <Field label="Fim (opcional)">
             <Input type="datetime-local" value={toLocal(reply.endAt)} onChange={(e) => setS({ ...s, autoReply: { ...reply, endAt: e.target.value ? new Date(e.target.value).getTime() : null } })} />
           </Field>
         </div>
-        <p className="text-xs text-muted">Auto-replies are sent through your sending provider and count toward its limits.</p>
+        <p className="text-xs text-muted">As respostas automáticas são enviadas pelo seu provedor de envio e contam para os limites dele.</p>
         <div className="flex justify-end">
-          <Button variant="primary" disabled={!box.canSend} loading={busy === 'auto'} onClick={() => save('auto', { autoReply: { ...reply, body: reply.body } }, reply.enabled ? 'Auto-reply is on' : 'Saved')}>
-            Save
+          <Button variant="primary" disabled={!box.canSend} loading={busy === 'auto'} onClick={() => save('auto', { autoReply: { ...reply, body: reply.body } }, reply.enabled ? 'Resposta automática ativada' : 'Salvo')}>
+            Salvar
           </Button>
         </div>
       </div>
@@ -169,17 +169,17 @@ function Forwarding({ box }: { box: Mailbox }) {
   if (!s) return <PageSpinner />;
   return (
     <Card>
-      <CardHeader icon={<Forward className="h-5 w-5" />} title="Forward a copy to" />
+      <CardHeader icon={<Forward className="h-5 w-5" />} title="Encaminhar uma cópia para" />
       <div className="space-y-3 p-5">
         {s.destinations.length === 0 ? (
-          <Alert tone="neutral">No forwarding addresses yet. An admin adds and verifies them in Admin → Settings → Forwarding addresses.</Alert>
+          <Alert tone="neutral">Ainda não há endereços de encaminhamento. Um administrador os adiciona e verifica em Administração → Configurações → Endereços de encaminhamento.</Alert>
         ) : (
           s.destinations.map((d) => (
             <Checkbox
               key={d.address}
               disabled={!d.verified}
               label={d.address}
-              hint={d.verified ? undefined : 'Waiting for the owner to click the verification link'}
+              hint={d.verified ? undefined : 'Aguardando o titular clicar no link de verificação'}
               checked={s.forwardTo.includes(d.address)}
               onChange={(v) => setS({ ...s, forwardTo: v ? [...s.forwardTo, d.address] : s.forwardTo.filter((x) => x !== d.address) })}
             />
@@ -187,8 +187,8 @@ function Forwarding({ box }: { box: Mailbox }) {
         )}
         {s.destinations.length > 0 && (
           <div className="flex justify-end">
-            <Button variant="primary" disabled={!box.canSend} loading={busy === 'fwd'} onClick={() => save('fwd', { forwardTo: s.forwardTo }, 'Forwarding saved')}>
-              Save
+            <Button variant="primary" disabled={!box.canSend} loading={busy === 'fwd'} onClick={() => save('fwd', { forwardTo: s.forwardTo }, 'Encaminhamento salvo')}>
+              Salvar
             </Button>
           </div>
         )}
@@ -206,10 +206,10 @@ function Labels({ box }: { box: Mailbox }) {
   const refresh = () => invalidate(['mailboxes'], ['threads']);
   return (
     <Card>
-      <CardHeader icon={<Tag className="h-5 w-5" />} title="Your labels" description="Click a label to rename, recolor or delete it." />
+      <CardHeader icon={<Tag className="h-5 w-5" />} title="Suas etiquetas" description="Clique em uma etiqueta para renomeá-la, mudar a cor ou excluí-la." />
       <div className="space-y-4 p-5">
         <div className="flex flex-wrap gap-2">
-          {box.labels.length === 0 && <span className="text-[13px] text-muted">No labels yet.</span>}
+          {box.labels.length === 0 && <span className="text-[13px] text-muted">Ainda não há etiquetas.</span>}
           {box.labels.map((l) => (
             <button key={l.id} type="button" onClick={() => setEditing(l)} className="label-chip rounded-md px-2.5 py-1 text-xs font-medium" style={labelChip(l.color)}>
               {l.name}
@@ -220,13 +220,13 @@ function Labels({ box }: { box: Mailbox }) {
           className="flex flex-wrap gap-2"
           onSubmit={(e) => {
             e.preventDefault();
-            run('add', () => post(`/mailboxes/${box.id}/labels`, { name, color }).then(() => { setName(''); refresh(); }), 'Label created');
+            run('add', () => post(`/mailboxes/${box.id}/labels`, { name, color }).then(() => { setName(''); refresh(); }), 'Etiqueta criada');
           }}
         >
-          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="New label" required className="max-w-56" />
+          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nova etiqueta" required className="max-w-56" />
           <ColorPicker value={color} onChange={setColor} />
           <Button type="submit" icon={<Plus className="h-4 w-4" />}>
-            Add
+            Adicionar
           </Button>
         </form>
       </div>
@@ -234,15 +234,15 @@ function Labels({ box }: { box: Mailbox }) {
         <Dialog
           open
           onClose={() => setEditing(null)}
-          title="Edit label"
+          title="Editar etiqueta"
           size="sm"
           footer={
             <>
-              <Button variant="ghost" icon={<Trash className="h-4 w-4" />} onClick={() => run('del', () => del(`/labels/${editing.id}`).then(() => { setEditing(null); refresh(); }), 'Label deleted')}>
-                Delete
+              <Button variant="ghost" icon={<Trash className="h-4 w-4" />} onClick={() => run('del', () => del(`/labels/${editing.id}`).then(() => { setEditing(null); refresh(); }), 'Etiqueta excluída')}>
+                Excluir
               </Button>
-              <Button variant="primary" onClick={() => run('save', () => patch(`/labels/${editing.id}`, { name: editing.name, color: editing.color }).then(() => { setEditing(null); refresh(); }), 'Saved')}>
-                Save
+              <Button variant="primary" onClick={() => run('save', () => patch(`/labels/${editing.id}`, { name: editing.name, color: editing.color }).then(() => { setEditing(null); refresh(); }), 'Salvo')}>
+                Salvar
               </Button>
             </>
           }
@@ -273,36 +273,36 @@ function Filters({ box }: { box: Mailbox }) {
   const { run } = useAction();
   const describe = (f: Filter) => {
     const c = f.conditions;
-    const conds = [c.from && `from contains “${c.from}”`, c.to && `to contains “${c.to}”`, c.subject && `subject contains “${c.subject}”`, c.body && `body contains “${c.body}”`, c.hasAttachment && 'has attachment', c.isList && 'is a mailing list']
+    const conds = [c.from && `remetente contém “${c.from}”`, c.to && `destinatário contém “${c.to}”`, c.subject && `assunto contém “${c.subject}”`, c.body && `corpo contém “${c.body}”`, c.hasAttachment && 'tem anexo', c.isList && 'é de lista de e-mail']
       .filter(Boolean)
-      .join(c.match === 'any' ? ' or ' : ' and ');
+      .join(c.match === 'any' ? ' ou ' : ' e ');
     const a = f.actions;
     const acts = [
-      a.labelIds?.length && `label ${a.labelIds.map((id) => box.labels.find((l) => l.id === id)?.name).filter(Boolean).join(', ')}`,
-      a.folder && `move to ${a.folder}`,
-      a.markRead && 'mark read',
-      a.star && 'star',
-      a.neverSpam && 'never spam',
-      a.forwardTo && `forward to ${a.forwardTo}`,
+      a.labelIds?.length && `etiquetar ${a.labelIds.map((id) => box.labels.find((l) => l.id === id)?.name).filter(Boolean).join(', ')}`,
+      a.folder && `mover para ${a.folder}`,
+      a.markRead && 'marcar como lida',
+      a.star && 'marcar com estrela',
+      a.neverSpam && 'nunca enviar para spam',
+      a.forwardTo && `encaminhar para ${a.forwardTo}`,
     ]
       .filter(Boolean)
       .join(', ');
-    return `If ${conds || '…'} → ${acts || '…'}`;
+    return `Se ${conds || '…'} → ${acts || '…'}`;
   };
   return (
     <Card>
-      <CardHeader icon={<Funnel className="h-5 w-5" />} title="Rules" action={<Button size="sm" icon={<Plus className="h-4 w-4" />} onClick={() => setEditing({ conditions: { match: 'all' }, actions: {}, enabled: true, name: '' })}>New filter</Button>} />
+      <CardHeader icon={<Funnel className="h-5 w-5" />} title="Regras" action={<Button size="sm" icon={<Plus className="h-4 w-4" />} onClick={() => setEditing({ conditions: { match: 'all' }, actions: {}, enabled: true, name: '' })}>Novo filtro</Button>} />
       <div className="divide-y divide-border">
-        {q.data?.length === 0 && <div className="px-5 py-4 text-[13px] text-muted">No filters yet.</div>}
+        {q.data?.length === 0 && <div className="px-5 py-4 text-[13px] text-muted">Ainda não há filtros.</div>}
         {q.data?.map((f) => (
           <div key={f.id} className="flex items-center gap-3 px-5 py-3">
             <Switch checked={f.enabled} onChange={(v) => run('t', () => put(`/filters/${f.id}`, { ...f, enabled: v }).then(() => q.refetch()))} />
             <div className="min-w-0 flex-1">
-              <div className="text-sm font-medium">{f.name || 'Unnamed filter'}</div>
+              <div className="text-sm font-medium">{f.name || 'Filtro sem nome'}</div>
               <div className="truncate text-xs text-muted">{describe(f)}</div>
             </div>
             <Button size="xs" variant="ghost" onClick={() => setEditing(f)}>
-              Edit
+              Editar
             </Button>
             <Button size="xs" variant="ghost" icon={<Trash className="h-3.5 w-3.5" />} onClick={() => run('d', () => del(`/filters/${f.id}`).then(() => q.refetch()))} />
           </div>
@@ -320,47 +320,47 @@ function FilterDialog({ box, filter, onClose, onSaved }: { box: Mailbox; filter:
   const a = f.actions ?? {};
   const setC = (patch: Partial<Filter['conditions']>) => setF({ ...f, conditions: { ...c, ...patch } });
   const setA = (patch: Partial<Filter['actions']>) => setF({ ...f, actions: { ...a, ...patch } });
-  const save = () => run('save', () => (f.id ? put(`/filters/${f.id}`, f) : post(`/mailboxes/${box.id}/filters`, f)).then(onSaved), 'Filter saved');
+  const save = () => run('save', () => (f.id ? put(`/filters/${f.id}`, f) : post(`/mailboxes/${box.id}/filters`, f)).then(onSaved), 'Filtro salvo');
   return (
-    <Dialog open onClose={onClose} title={f.id ? 'Edit filter' : 'New filter'} size="lg" footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" loading={!!busy} onClick={save}>Save filter</Button></>}>
+    <Dialog open onClose={onClose} title={f.id ? 'Editar filtro' : 'Novo filtro'} size="lg" footer={<><Button variant="ghost" onClick={onClose}>Cancelar</Button><Button variant="primary" loading={!!busy} onClick={save}>Salvar filtro</Button></>}>
       <div className="space-y-5">
-        <Field label="Name">
-          <Input value={f.name ?? ''} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Receipts" />
+        <Field label="Nome">
+          <Input value={f.name ?? ''} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Recibos" />
         </Field>
         <div className="space-y-3 rounded-lg border border-border p-4">
           <div className="flex items-center gap-2 text-[13px] font-medium">
-            When mail matches
+            Quando a mensagem corresponder a
             <Select value={c.match ?? 'all'} onChange={(e) => setC({ match: e.target.value as 'all' | 'any' })} className="h-8 w-auto">
-              <option value="all">all</option>
-              <option value="any">any</option>
+              <option value="all">todos</option>
+              <option value="any">qualquer um</option>
             </Select>
-            of these:
+            destes critérios:
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="From contains"><Input value={c.from ?? ''} onChange={(e) => setC({ from: e.target.value || undefined })} /></Field>
-            <Field label="To contains"><Input value={c.to ?? ''} onChange={(e) => setC({ to: e.target.value || undefined })} /></Field>
-            <Field label="Subject contains"><Input value={c.subject ?? ''} onChange={(e) => setC({ subject: e.target.value || undefined })} /></Field>
-            <Field label="Body contains"><Input value={c.body ?? ''} onChange={(e) => setC({ body: e.target.value || undefined })} /></Field>
+            <Field label="Remetente contém"><Input value={c.from ?? ''} onChange={(e) => setC({ from: e.target.value || undefined })} /></Field>
+            <Field label="Destinatário contém"><Input value={c.to ?? ''} onChange={(e) => setC({ to: e.target.value || undefined })} /></Field>
+            <Field label="Assunto contém"><Input value={c.subject ?? ''} onChange={(e) => setC({ subject: e.target.value || undefined })} /></Field>
+            <Field label="Corpo contém"><Input value={c.body ?? ''} onChange={(e) => setC({ body: e.target.value || undefined })} /></Field>
           </div>
           <div className="flex flex-wrap gap-5">
-            <Checkbox label="Has attachments" checked={!!c.hasAttachment} onChange={(v) => setC({ hasAttachment: v || undefined })} />
-            <Checkbox label="Is from a mailing list" checked={!!c.isList} onChange={(v) => setC({ isList: v || undefined })} />
+            <Checkbox label="Tem anexos" checked={!!c.hasAttachment} onChange={(v) => setC({ hasAttachment: v || undefined })} />
+            <Checkbox label="É de uma lista de e-mail" checked={!!c.isList} onChange={(v) => setC({ isList: v || undefined })} />
           </div>
         </div>
         <div className="space-y-3 rounded-lg border border-border p-4">
-          <div className="text-[13px] font-medium">Do this:</div>
+          <div className="text-[13px] font-medium">Fazer o seguinte:</div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Move to">
+            <Field label="Mover para">
               <Select value={a.folder ?? ''} onChange={(e) => setA({ folder: (e.target.value || undefined) as Filter['actions']['folder'] })}>
-                <option value="">Keep in Inbox</option>
-                <option value="archive">Archive (skip the inbox)</option>
+                <option value="">Manter na Caixa de entrada</option>
+                <option value="archive">Arquivados (pular a caixa de entrada)</option>
                 <option value="spam">Spam</option>
-                <option value="trash">Trash</option>
+                <option value="trash">Lixeira</option>
               </Select>
             </Field>
-            <Field label="Apply label">
+            <Field label="Aplicar etiqueta">
               <Select value={a.labelIds?.[0] ?? ''} onChange={(e) => setA({ labelIds: e.target.value ? [Number(e.target.value)] : undefined })}>
-                <option value="">None</option>
+                <option value="">Nenhuma</option>
                 {box.labels.map((l) => (
                   <option key={l.id} value={l.id}>{l.name}</option>
                 ))}
@@ -368,9 +368,9 @@ function FilterDialog({ box, filter, onClose, onSaved }: { box: Mailbox; filter:
             </Field>
           </div>
           <div className="flex flex-wrap gap-5">
-            <Checkbox label="Mark as read" checked={!!a.markRead} onChange={(v) => setA({ markRead: v || undefined })} />
-            <Checkbox label="Star it" checked={!!a.star} onChange={(v) => setA({ star: v || undefined })} />
-            <Checkbox label="Never send to Spam" checked={!!a.neverSpam} onChange={(v) => setA({ neverSpam: v || undefined })} />
+            <Checkbox label="Marcar como lida" checked={!!a.markRead} onChange={(v) => setA({ markRead: v || undefined })} />
+            <Checkbox label="Marcar com estrela" checked={!!a.star} onChange={(v) => setA({ star: v || undefined })} />
+            <Checkbox label="Nunca enviar para spam" checked={!!a.neverSpam} onChange={(v) => setA({ neverSpam: v || undefined })} />
           </div>
         </div>
       </div>
@@ -388,7 +388,7 @@ function ImportExport({ box }: { box: Mailbox }) {
     let done = 0;
     let dupes = 0;
     for (const file of Array.from(files)) {
-      setProgress(`Importing ${done + 1} of ${files.length}…`);
+      setProgress(`Importando ${done + 1} de ${files.length}…`);
       try {
         const r = await api<{ status: string }>(`/mailboxes/${box.id}/import`, { raw: file, headers: { 'Content-Type': 'message/rfc822' } });
         if (r.status === 'duplicate') dupes++;
@@ -397,7 +397,7 @@ function ImportExport({ box }: { box: Mailbox }) {
       }
       done++;
     }
-    setProgress(`Imported ${done - dupes} message${done - dupes === 1 ? '' : 's'}${dupes ? ` (${dupes} already here)` : ''} into Archive.`);
+    setProgress(`${done - dupes} ${done - dupes === 1 ? 'mensagem importada' : 'mensagens importadas'}${dupes ? ` (${dupes} já ${dupes === 1 ? 'existia' : 'existiam'})` : ''} para Arquivados.`);
     invalidate(['threads'], ['mailboxes']);
   };
 
@@ -410,7 +410,7 @@ function ImportExport({ box }: { box: Mailbox }) {
       for (;;) {
         const page = await get<{ messages: { id: number; subject: string; sent_at: number }[]; next: number | null }>(`/mailboxes/${box.id}/export?after=${after}`);
         for (const m of page.messages) {
-          setProgress(`Downloading message ${++count}…`);
+          setProgress(`Baixando a mensagem ${++count}…`);
           const res = await fetch(`/api/messages/${m.id}/raw`, { credentials: 'same-origin' });
           if (!res.ok) continue;
           const date = new Date(m.sent_at).toISOString().slice(0, 10);
@@ -420,10 +420,10 @@ function ImportExport({ box }: { box: Mailbox }) {
         if (!page.next) break;
         after = page.next;
       }
-      setProgress('Creating zip…');
+      setProgress('Criando o zip…');
       const zip = zipSync(files, { level: 6 });
       downloadBlob(new Blob([zip as BlobPart], { type: 'application/zip' }), `${box.address}-${new Date().toISOString().slice(0, 10)}.zip`);
-      setProgress(`Exported ${count} messages.`);
+      setProgress(`${count} ${count === 1 ? 'mensagem exportada' : 'mensagens exportadas'}.`);
     } catch (e) {
       setError(errorText(e));
       setProgress(null);
@@ -432,20 +432,20 @@ function ImportExport({ box }: { box: Mailbox }) {
 
   return (
     <Card>
-      <CardHeader icon={<Download className="h-5 w-5" />} title="Your mail as .eml files" description="Imported messages go to Archive." />
+      <CardHeader icon={<Download className="h-5 w-5" />} title="Suas mensagens como arquivos .eml" description="As mensagens importadas vão para Arquivados." />
       <div className="space-y-4 p-5">
         {error && <Alert tone="danger">{error}</Alert>}
         {progress && <Alert tone="neutral">{progress}</Alert>}
         <div className="flex flex-wrap gap-2">
           <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-border bg-surface-2 px-3.5 py-2 text-sm font-medium hover:bg-surface-3">
-            <FileUp className="h-4 w-4" /> Import .eml files
+            <FileUp className="h-4 w-4" /> Importar arquivos .eml
             <input type="file" accept=".eml,message/rfc822" multiple hidden onChange={(e) => e.target.files && importFiles(e.target.files)} />
           </label>
           <Button icon={<Download className="h-4 w-4" />} onClick={exportAll}>
-            Export as zip
+            Exportar como zip
           </Button>
         </div>
-        <p className="text-xs text-muted">The export runs in your browser, one message at a time, so it works on the free plan for any size of inbox.</p>
+        <p className="text-xs text-muted">A exportação roda no seu navegador, uma mensagem por vez, então funciona no plano gratuito para caixas de qualquer tamanho.</p>
       </div>
     </Card>
   );

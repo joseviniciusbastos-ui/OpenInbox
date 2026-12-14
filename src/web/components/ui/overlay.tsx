@@ -69,7 +69,7 @@ export function Dialog({
               {description && <p className="mt-0.5 text-[13px] text-muted text-pretty">{description}</p>}
             </div>
             {!icon && (
-              <button type="button" onClick={onClose} className="grid h-7 w-7 place-items-center rounded-md text-faint hover:bg-surface-2 hover:text-fg" aria-label="Close">
+              <button type="button" onClick={onClose} className="grid h-7 w-7 place-items-center rounded-md text-faint hover:bg-surface-2 hover:text-fg" aria-label="Fechar">
                 <X className="h-4 w-4" />
               </button>
             )}
@@ -94,7 +94,7 @@ export function ConfirmDialog({
   onConfirm,
   title,
   children,
-  confirmLabel = 'Confirm',
+  confirmLabel = 'Confirmar',
   danger,
   loading,
   icon,
@@ -119,7 +119,7 @@ export function ConfirmDialog({
       tone={danger ? 'danger' : 'primary'}
       footer={
         <>
-          <Button onClick={onClose}>Cancel</Button>
+          <Button onClick={onClose}>Cancelar</Button>
           <Button variant={danger ? 'danger' : 'primary'} onClick={onConfirm} loading={loading} data-autofocus>
             {confirmLabel}
           </Button>
@@ -260,7 +260,7 @@ function ToastItem({ toast: t, dismiss }: { toast: Toast; dismiss: (id: number) 
         </button>
       )}
       {t.tone !== 'pending' && (
-        <button type="button" onClick={() => dismiss(t.id)} className="grid h-7 w-7 place-items-center rounded-md text-faint hover:bg-surface-2 hover:text-fg" aria-label="Dismiss">
+        <button type="button" onClick={() => dismiss(t.id)} className="grid h-7 w-7 place-items-center rounded-md text-faint hover:bg-surface-2 hover:text-fg" aria-label="Dispensar">
           <X className="h-3.5 w-3.5" />
         </button>
       )}

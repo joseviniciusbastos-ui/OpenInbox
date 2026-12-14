@@ -46,7 +46,7 @@ export function makeSnippet(text: string, max = 180): string {
   for (const line of text.split('\n')) {
     const t = line.trim();
     if (t.startsWith('>')) continue;
-    if (/^On .+wrote:$/i.test(t) || /^-{2,}\s*$/.test(t) || /^_{5,}$/.test(t)) break;
+    if (/^(?:On|Em) .+(?:wrote|escreveu):$/i.test(t) || /^-{2,}\s*$/.test(t) || /^_{5,}$/.test(t)) break;
     if (t) lines.push(t);
     if (lines.join(' ').length > max) break;
   }
