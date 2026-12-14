@@ -7,7 +7,7 @@ import { useFakeApis } from '../helpers/fake';
 const SB = { SUPABASE_URL: 'https://sb.sirius.test', SUPABASE_ANON_KEY: 'sb_publishable_teste' };
 
 // Supabase de mentira: cada token conhece um usuário (ou nenhum).
-function fakeSupabase(users: Record<string, object>) {
+function fakeSupabase(users: Record<string, object>, caixas: Record<string, string | null> = {}) {
   const calls: { apikey: string | null; auth: string | null }[] = [];
   // Já existe um fetch simulado (Cloudflare e provedores de mentira): o do Supabase vai na frente dele.
   const previous = (globalThis.fetch as unknown as { getMockImplementation?: () => typeof fetch | undefined }).getMockImplementation?.() ?? globalThis.fetch;
@@ -18,12 +18,20 @@ function fakeSupabase(users: Record<string, object>) {
       const u = users[(req.headers.get('authorization') ?? '').replace('Bearer ', '')];
       return u ? Response.json(u) : Response.json({ msg: 'invalid JWT' }, { status: 401 });
     }
+    if (req.url.startsWith('https://sb.sirius.test/rest/v1/perfis')) {
+      // Só entrega a caixa do dono do token, como a regra do banco faz.
+      const id = new URL(req.url).searchParams.get('user_id')?.replace('eq.', '') ?? '';
+      const u = users[(req.headers.get('authorization') ?? '').replace('Bearer ', '')] as { id?: string } | undefined;
+      if (!u || u.id !== id || req.headers.get('apikey') !== 'sb_publishable_teste') return Response.json([], { status: 200 });
+      return Response.json(caixas[id] ? [{ caixa_email: caixas[id] }] : []);
+    }
     return previous(input as RequestInfo, init);
   });
   return calls;
 }
 
-const confirmed = (email: string) => ({ email, email_confirmed_at: '2026-12-01T10:00:00Z', user_metadata: { full_name: 'Pessoa Teste' } });
+const ID = '11111111-1111-4111-8111-111111111111';
+const confirmed = (email: string) => ({ id: ID, email, email_confirmed_at: '2026-12-01T10:00:00Z', user_metadata: { full_name: 'Pessoa Teste' } });
 const TOKEN = 'a'.repeat(40);
 
 describe('sirius sso', () => {
@@ -36,13 +44,13 @@ describe('sirius sso', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('entra direto quando o Supabase confirma e a caixa existe', async () => {
-    const calls = fakeSupabase({ [TOKEN]: confirmed('Admin@Example.com') });
+    const calls = fakeSupabase({ [TOKEN]: confirmed('Dono@Gmail.com') }, { [ID]: 'Admin@Example.com' });
     const c = new Client(SB);
     await c.init();
     expect(await c.post('/api/auth/sirius', { accessToken: TOKEN })).toEqual({ ok: true });
     expect(calls).toEqual([{ apikey: 'sb_publishable_teste', auth: `Bearer ${TOKEN}` }]);
     const s = await c.get('/api/auth/session');
-    expect(s.user.email).toBe('admin@example.com');
+    expect(s.user.email).toBe('admin@example.com'); // entrou pela caixa liberada, não pelo Gmail
     expect(s.user.mfaPending).toBe(false);
     const log = await env.DB.prepare("SELECT details FROM audit_log WHERE action = 'auth.login' ORDER BY created_at DESC LIMIT 1").first<{ details: string }>();
     expect(JSON.parse(log!.details)).toEqual({ sso: 'sirius' });
@@ -75,8 +83,26 @@ describe('sirius sso', () => {
     expect((await c.get('/api/auth/session')).user).toBeNull();
   });
 
+  it('e-mail do login igual a uma caixa não basta: só vale a caixa liberada no painel', async () => {
+    fakeSupabase({ [TOKEN]: confirmed('admin@example.com') }, {});
+    const c = new Client(SB);
+    await c.init();
+    expect(await c.status('POST', '/api/auth/sirius', { accessToken: TOKEN })).toBe(403);
+    expect((await c.get('/api/auth/session')).user).toBeNull();
+  });
+
+  it('caixa liberada que não existe no e-mail é recusada', async () => {
+    fakeSupabase({ [TOKEN]: confirmed('dono@gmail.com') }, { [ID]: 'fantasma@siriusnode.com.br' });
+    const c = new Client(SB);
+    await c.init();
+    const res = await c.request('POST', '/api/auth/sirius', { accessToken: TOKEN });
+    expect(res.status).toBe(403);
+    const log = await env.DB.prepare("SELECT details FROM audit_log WHERE action = 'auth.sirius_denied'").first<{ details: string }>();
+    expect(JSON.parse(log!.details)).toEqual({ email: 'dono@gmail.com', caixa: 'fantasma@siriusnode.com.br' });
+  });
+
   it('recusa usuário desativado', async () => {
-    fakeSupabase({ [TOKEN]: confirmed('admin@example.com') });
+    fakeSupabase({ [TOKEN]: confirmed('dono@gmail.com') }, { [ID]: 'admin@example.com' });
     await env.DB.prepare("UPDATE users SET status = 'disabled' WHERE email = 'admin@example.com'").run();
     const c = new Client(SB);
     await c.init();

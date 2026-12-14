@@ -80,9 +80,10 @@ auth.post('/sirius', async (c) => {
     await recordFailure(c.env.DB, clientIpKey('sirius', ip), LOGIN_PER_IP);
     throw new HttpError(401, 'sirius_invalid', 'Não foi possível confirmar o seu login do Sirius. Entre de novo pelo painel.');
   }
-  const user = await first<UserRow>(c.env.DB, 'SELECT * FROM users WHERE email = ?', who.email);
+  // Entra pela caixa que o dono liberou para esta pessoa no painel, e não pelo e-mail do login (Gmail, por exemplo).
+  const user = who.caixa ? await first<UserRow>(c.env.DB, 'SELECT * FROM users WHERE email = ?', who.caixa) : null;
   if (!user || user.status !== 'active') {
-    await audit(c.env.DB, { userId: user?.id ?? null, action: 'auth.sirius_denied', details: { email: who.email }, ip });
+    await audit(c.env.DB, { userId: user?.id ?? null, action: 'auth.sirius_denied', details: { email: who.email, caixa: who.caixa }, ip });
     throw new HttpError(403, 'no_mailbox', 'Você ainda não tem caixa de e-mail liberada. Peça ao dono do Sirius.');
   }
   await createSession(c, user.id, false);
