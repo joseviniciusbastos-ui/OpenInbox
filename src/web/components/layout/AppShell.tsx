@@ -8,7 +8,7 @@ import type { Session } from '../../lib/types';
 import { useTheme, type Theme } from '../../lib/theme';
 import { cn } from '../../lib/utils';
 import { CommandPalette, KeyCombo, SHORTCUTS } from '../../pages/mail/CommandPalette';
-import { LogoMark } from '../Logo';
+import { LogoMark, brandName } from '../Logo';
 import { Dialog, Menu, MenuItem, MenuLabel, MenuSeparator, useToast } from '../ui/overlay';
 import { Avatar, Kbd } from '../ui/misc';
 
@@ -82,7 +82,7 @@ export function AppShell() {
       <header className="flex h-12 shrink-0 items-center gap-3 border-b border-border bg-bg pr-3 pl-3.5 sm:gap-5">
         <NavLink to="/" className="flex items-center gap-[9px] md:w-[230px]">
           <LogoMark size={22} />
-          <span className="hidden truncate text-sm font-semibold tracking-[-0.01em] md:inline">{session?.instanceName ?? 'OpenInbox'}</span>
+          <span className="hidden truncate text-sm font-semibold tracking-[-0.01em] md:inline">{brandName(session?.instanceName)}</span>
         </NavLink>
         <nav className="flex items-center gap-0.5">
           {nav('/mail', 'Mail', Inbox)}

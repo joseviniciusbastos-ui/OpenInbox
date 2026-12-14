@@ -380,9 +380,9 @@ function MailApp() {
   // The browser tab shows the unread count.
   useEffect(() => {
     const unread = (mailboxes ?? []).reduce((n, m) => n + (m.unread.inbox ?? 0), 0);
-    document.title = unread ? `(${unread}) Inbox · OpenInbox` : 'OpenInbox';
+    document.title = unread ? `(${unread}) Caixa de entrada · Sirius E-mail` : 'Sirius E-mail';
     return () => {
-      document.title = 'OpenInbox';
+      document.title = 'Sirius E-mail';
     };
   }, [mailboxes]);
 

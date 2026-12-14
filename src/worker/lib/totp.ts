@@ -68,7 +68,7 @@ export async function verifyTotp(secret: string, code: string, time = Date.now()
   return (await matchTotpStep(secret, code, time)) !== null;
 }
 
-export function otpauthUri(secret: string, account: string, issuer = 'OpenInbox'): string {
+export function otpauthUri(secret: string, account: string, issuer = 'Sirius E-mail'): string {
   const label = encodeURIComponent(`${issuer}:${account}`);
   return `otpauth://totp/${label}?secret=${secret}&issuer=${encodeURIComponent(issuer)}&algorithm=SHA1&digits=6&period=30`;
 }

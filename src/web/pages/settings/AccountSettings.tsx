@@ -13,6 +13,7 @@ import { Field, Input, PasswordInput, SegmentedControl, Switch } from '../../com
 import { Alert, Badge, Card, CardHeader, CopyButton, PageHeader } from '../../components/ui/misc';
 import { Dialog } from '../../components/ui/overlay';
 import { PasswordStrength } from '../../components/PasswordStrength';
+import { SiriusAparenciaCard } from './SiriusAparencia';
 
 // Each section is its own page in the settings sidebar.
 export function ProfileSettings() {
@@ -27,7 +28,8 @@ export function ProfileSettings() {
 export function AppearanceSettings() {
   return (
     <div className="space-y-6">
-      <PageHeader title="Appearance" description="Theme and desktop notifications for this browser." />
+      <PageHeader title="Aparência" description="Cores, texto e notificações deste navegador." />
+      <SiriusAparenciaCard />
       <Appearance />
     </div>
   );

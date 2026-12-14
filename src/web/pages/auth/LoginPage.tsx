@@ -1,3 +1,4 @@
+import { brandName } from '../../components/Logo';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { post, errorText } from '../../lib/api';
@@ -44,7 +45,7 @@ export function LoginPage() {
 
   return (
     <AuthLayout
-      title={`Entrar no ${session?.instanceName ?? 'E-mail do Sirius'}`}
+      title={`Entrar no ${brandName(session?.instanceName)}`}
       subtitle={emergency && sirius ? 'Acesso de emergência do dono' : 'Use a mesma conta do painel do Sirius'}
       footer={
         emergency ? (

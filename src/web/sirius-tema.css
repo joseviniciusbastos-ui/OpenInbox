@@ -1,0 +1,143 @@
+/* Identidade visual do Sirius (14/12/2026). Este arquivo vem DEPOIS de index.css e troca só os valores dos tokens (cores, fonte, tamanho do texto, contraste, movimento);
+   nenhum componente muda. As escolhas de personalização seguem as do painel do Sirius (data-cor, data-texto, data-fonte, data-contraste, data-movimento, data-fundo) e
+   são aplicadas por lib/sirius-aparencia.ts. Modo noturno = classe .dark (lib/theme.ts). */
+
+/* Cores base (modo claro: creme; noturno: azul-petróleo). --accent muda pela cor de destaque. */
+:root {
+  --accent: #1d5fd1;
+  --accent-soft: #e6eefc;
+  --on-accent: #ffffff;
+  --bg: #f6f3ec;
+  --surface: #ffffff;
+  --surface-2: #f2efe7;
+  --surface-3: #e8e4da;
+  --border: #e2ddd1;
+  --border-strong: #c9c2b3;
+  --text: #1f2a37;
+  --text-muted: #54606f;
+  --text-faint: #6f7a89;
+  --primary: var(--accent);
+  --primary-hover: color-mix(in srgb, var(--accent) 86%, #000);
+  --primary-soft: var(--accent-soft);
+  --primary-fg: var(--on-accent);
+  --primary-text: var(--accent);
+  --danger: #b42318;
+  --danger-soft: #fde4e1;
+  --success: #1b7443;
+  --success-soft: #dff3e7;
+  --warning: #8a5a00;
+  --warning-soft: #fff0c7;
+  --ring: color-mix(in srgb, var(--accent) 55%, transparent);
+  --scrim: rgb(16 22 31 / 0.35);
+  --reading: #ffffff;
+  --shadow: 0 1px 2px rgb(31 42 55 / 0.06), 0 1px 1px rgb(31 42 55 / 0.04);
+  --shadow-lg: 0 18px 44px rgb(31 42 55 / 0.22), 0 0 0 1px rgb(31 42 55 / 0.05);
+  --f-body: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --f-display: 'Nunito', 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+.dark {
+  --accent: #8db4ff;
+  --accent-soft: #223350;
+  --on-accent: #0b1220;
+  --bg: #10161f;
+  --surface: #1a2330;
+  --surface-2: #202b3a;
+  --surface-3: #2c3849;
+  --border: #2c3849;
+  --border-strong: #43536a;
+  --text: #eef2f7;
+  --text-muted: #aab5c4;
+  --text-faint: #8693a5;
+  --primary: var(--accent);
+  --primary-hover: color-mix(in srgb, var(--accent) 88%, #fff);
+  --primary-soft: var(--accent-soft);
+  --primary-fg: var(--on-accent);
+  --primary-text: var(--accent);
+  --ring: color-mix(in srgb, var(--accent) 60%, transparent);
+  --danger: #ffa39a;
+  --danger-soft: #431e1b;
+  --success: #86d9a8;
+  --success-soft: #163627;
+  --warning: #f0cb74;
+  --warning-soft: #3b2f12;
+  --scrim: rgb(0 0 0 / 0.6);
+  --reading: #1a2330;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-lg: 0 20px 48px rgb(0 0 0 / 0.65), 0 0 0 1px rgb(255 255 255 / 0.07);
+}
+
+/* Fundo da página (só no modo claro), como em "Fundo da página" do painel */
+html[data-fundo="branco"]:not(.dark) { --bg: #ffffff; }
+html[data-fundo="frio"]:not(.dark) { --bg: #eef2f7; }
+html[data-fundo="verde"]:not(.dark) { --bg: #eef4ee; }
+html[data-fundo="rosado"]:not(.dark) { --bg: #f8f1f1; }
+
+/* Cores de destaque (as mesmas do painel; "Outra cor" vem do JS como estilo inline) */
+html[data-cor="ceu"]{--accent:#0369A1;--accent-soft:#DCF0FB}
+html[data-cor="dourado"]{--accent:#8A5A00;--accent-soft:#FFF0C7}
+html[data-cor="grafite"]{--accent:#3B4656;--accent-soft:#ECE9E1}
+html[data-cor="indigo"]{--accent:#4338CA;--accent-soft:#E5E4FB}
+html[data-cor="laranja"]{--accent:#B45309;--accent-soft:#FDE8D3}
+html[data-cor="marrom"]{--accent:#7C4A21;--accent-soft:#F3E6D9}
+html[data-cor="oliva"]{--accent:#4D6B1F;--accent-soft:#E8F0D5}
+html[data-cor="rosa"]{--accent:#BE185D;--accent-soft:#FCE4EF}
+html[data-cor="roxo"]{--accent:#6B46C1;--accent-soft:#EEE7FB}
+html[data-cor="turquesa"]{--accent:#0F766E;--accent-soft:#D5F3EF}
+html[data-cor="verde"]{--accent:#1B6B45;--accent-soft:#DFF3E7}
+html[data-cor="vermelho"]{--accent:#B42318;--accent-soft:#FDE4E1}
+html[data-cor="vinho"]{--accent:#9B2C4B;--accent-soft:#FBE4EB}
+html.dark[data-cor="ceu"]{--accent:#7DD3FC;--accent-soft:#10304A}
+html.dark[data-cor="dourado"]{--accent:#F0CB74;--accent-soft:#3B2F12}
+html.dark[data-cor="grafite"]{--accent:#C3CCD9;--accent-soft:#263141}
+html.dark[data-cor="indigo"]{--accent:#A5B4FC;--accent-soft:#1F2250}
+html.dark[data-cor="laranja"]{--accent:#FDBA74;--accent-soft:#3F2410}
+html.dark[data-cor="marrom"]{--accent:#E3B58A;--accent-soft:#3A2616}
+html.dark[data-cor="oliva"]{--accent:#BEDB84;--accent-soft:#2A3512}
+html.dark[data-cor="rosa"]{--accent:#F9A8D4;--accent-soft:#45142C}
+html.dark[data-cor="roxo"]{--accent:#C9B6F5;--accent-soft:#2E2648}
+html.dark[data-cor="turquesa"]{--accent:#7FE0D4;--accent-soft:#12332F}
+html.dark[data-cor="verde"]{--accent:#86D9A8;--accent-soft:#163627}
+html.dark[data-cor="vermelho"]{--accent:#FFA39A;--accent-soft:#431E1B}
+html.dark[data-cor="vinho"]{--accent:#F4A6BC;--accent-soft:#431E2A}
+
+/* Letra: Atkinson Hyperlegible no texto e Nunito nos títulos; se a fonte não estiver instalada, cai na do aparelho */
+body, button, input, select, textarea { font-family: var(--f-body); font-size: 15px; letter-spacing: 0; }
+h1, h2, h3, h4 { font-family: var(--f-display); letter-spacing: -0.005em; }
+html[data-fonte='sistema'] { --f-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; --f-display: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+html[data-fonte='serifa'] { --f-body: Georgia, Cambria, 'Times New Roman', serif; --f-display: Georgia, Cambria, 'Times New Roman', serif; }
+
+/* Tamanho do texto: o mesmo zoom do painel */
+html[data-texto='pequeno'] body { zoom: 0.92; }
+html[data-texto='grande'] body { zoom: 1.15; }
+html[data-texto='muito'] body { zoom: 1.32; }
+html[data-texto='enorme'] body { zoom: 1.5; }
+@supports not (zoom: 1) {
+  html[data-texto='pequeno'] { font-size: 92%; }
+  html[data-texto='grande'] { font-size: 115%; }
+  html[data-texto='muito'] { font-size: 132%; }
+  html[data-texto='enorme'] { font-size: 150%; }
+}
+
+/* Alto contraste: preto sobre branco (ou o inverso no noturno), bordas fortes e foco grosso */
+html[data-contraste='alto'] {
+  --bg: #ffffff; --surface: #ffffff; --surface-2: #f2f2f2; --surface-3: #e4e4e4; --text: #000000; --text-muted: #1a1a1a; --text-faint: #333333;
+  --border: #000000; --border-strong: #000000; --accent: #0033a0; --accent-soft: #dce6ff; --on-accent: #ffffff; --reading: #ffffff;
+  --danger: #8a0000; --danger-soft: #ffd6d1; --success: #00501f; --success-soft: #d4f5df; --warning: #5c3b00; --warning-soft: #ffe9a8;
+}
+html.dark[data-contraste='alto'] {
+  --bg: #000000; --surface: #000000; --surface-2: #121212; --surface-3: #262626; --text: #ffffff; --text-muted: #f2f2f2; --text-faint: #e0e0e0;
+  --border: #ffffff; --border-strong: #ffffff; --accent: #8cb4ff; --accent-soft: #12264f; --on-accent: #000000; --reading: #000000;
+  --danger: #ff9d94; --danger-soft: #4a0000; --success: #7cffb0; --success-soft: #003b1c; --warning: #ffd479; --warning-soft: #3d2a00;
+}
+html[data-contraste='alto'] *:focus-visible { outline: 4px solid var(--accent); outline-offset: 3px; }
+
+/* Menos animações */
+html[data-movimento='reduzido'] *, html[data-movimento='reduzido'] *::before, html[data-movimento='reduzido'] *::after {
+  animation: none !important; transition: none !important; scroll-behavior: auto !important;
+}
+
+/* Alvos de toque de 44 px no celular e no tablet */
+@media (pointer: coarse) {
+  button, [role='button'], a.btn, select, input:not([type='checkbox']):not([type='radio']) { min-height: 44px; }
+}

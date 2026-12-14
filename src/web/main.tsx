@@ -4,10 +4,13 @@ import { BrowserRouter } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ApiError, onApiError } from './lib/api';
 import { initTheme } from './lib/theme';
+import { initAparencia } from './lib/sirius-aparencia';
 import { ToastProvider } from './components/ui/overlay';
 import { App } from './App';
 import './index.css';
+import './sirius-tema.css';
 
+initAparencia();
 initTheme();
 
 const queryClient = new QueryClient({
