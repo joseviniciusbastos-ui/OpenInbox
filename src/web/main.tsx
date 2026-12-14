@@ -7,6 +7,11 @@ import { initTheme } from './lib/theme';
 import { initAparencia } from './lib/sirius-aparencia';
 import { ToastProvider } from './components/ui/overlay';
 import { App } from './App';
+import '@fontsource/atkinson-hyperlegible/latin-400.css';
+import '@fontsource/atkinson-hyperlegible/latin-ext-400.css';
+import '@fontsource/atkinson-hyperlegible/latin-700.css';
+import '@fontsource/atkinson-hyperlegible/latin-ext-700.css';
+import '@fontsource-variable/nunito/wght.css';
 import './index.css';
 import './sirius-tema.css';
 
