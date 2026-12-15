@@ -16,11 +16,11 @@ const variants: Record<Variant, string> = {
 };
 
 const sizes: Record<Size, string> = {
-  xs: 'h-7 px-2.5 text-[12.5px] gap-1.5 rounded-[7px] [&>svg]:h-3.5 [&>svg]:w-3.5',
-  sm: 'h-8 px-3 text-[13px] gap-1.5 rounded-lg',
-  md: 'h-[34px] px-3.5 text-[13px] gap-2 rounded-lg',
-  lg: 'h-10 px-4 text-sm gap-2 rounded-[9px]',
-  icon: 'h-[30px] w-[30px] rounded-[7px] justify-center',
+  xs: 'h-7 px-2.5 text-[12.5px] gap-1.5 rounded-full [&>svg]:h-3.5 [&>svg]:w-3.5',
+  sm: 'h-8 px-3 text-[13px] gap-1.5 rounded-full',
+  md: 'h-[34px] px-3.5 text-[13px] gap-2 rounded-full',
+  lg: 'h-10 px-4 text-sm gap-2 rounded-full',
+  icon: 'h-[30px] w-[30px] rounded-full justify-center',
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -40,7 +40,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       type={type}
       disabled={disabled || loading}
       className={cn(
-        'inline-flex items-center font-medium whitespace-nowrap transition-colors select-none disabled:opacity-50 disabled:pointer-events-none',
+        'inline-flex items-center font-bold whitespace-nowrap transition-colors select-none disabled:opacity-50 disabled:pointer-events-none',
         variants[variant],
         sizes[size],
         className,

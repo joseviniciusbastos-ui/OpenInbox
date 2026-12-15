@@ -2,6 +2,11 @@
    nenhum componente muda. As escolhas de personalização seguem as do painel do Sirius (data-cor, data-texto, data-fonte, data-contraste, data-movimento, data-fundo) e
    são aplicadas por lib/sirius-aparencia.ts. Modo noturno = classe .dark (lib/theme.ts). */
 
+/* Forma do Sirius: cantos bem arredondados e botões em pílula (como o painel), títulos fortes, faixa de destaque no topo. */
+:root { --radius-md: 0.65rem; --radius-lg: 0.95rem; --radius-xl: 1.2rem; --radius-2xl: 1.6rem; }
+h1, h2, h3 { font-weight: 800; }
+header.bg-bg { border-top: 4px solid var(--accent); }
+
 /* Cores base (modo claro: creme; noturno: azul-petróleo). --accent muda pela cor de destaque. */
 :root {
   --accent: #1d5fd1;
@@ -16,6 +21,12 @@
   --text: #1f2a37;
   --text-muted: #54606f;
   --text-faint: #6f7a89;
+  /* A cor de destaque tinge a interface inteira (fundo, cartões, bordas), como no painel; por isso trocar a cor muda o visual todo. */
+  --bg: color-mix(in srgb, var(--accent) 8%, #f6f3ec);
+  --surface-2: color-mix(in srgb, var(--accent) 10%, #f4f1e9);
+  --surface-3: color-mix(in srgb, var(--accent) 17%, #e8e4da);
+  --border: color-mix(in srgb, var(--accent) 16%, #e2ddd1);
+  --border-strong: color-mix(in srgb, var(--accent) 28%, #c9c2b3);
   --primary: var(--accent);
   --primary-hover: color-mix(in srgb, var(--accent) 86%, #000);
   --primary-soft: var(--accent-soft);
@@ -49,6 +60,12 @@
   --text: #eef2f7;
   --text-muted: #aab5c4;
   --text-faint: #8693a5;
+  --bg: color-mix(in srgb, var(--accent) 9%, #10161f);
+  --surface: color-mix(in srgb, var(--accent) 6%, #1a2330);
+  --surface-2: color-mix(in srgb, var(--accent) 11%, #202b3a);
+  --surface-3: color-mix(in srgb, var(--accent) 16%, #2c3849);
+  --border: color-mix(in srgb, var(--accent) 18%, #2c3849);
+  --border-strong: color-mix(in srgb, var(--accent) 30%, #43536a);
   --primary: var(--accent);
   --primary-hover: color-mix(in srgb, var(--accent) 88%, #fff);
   --primary-soft: var(--accent-soft);
@@ -86,6 +103,9 @@ html[data-imagem] .sx-painel { background: color-mix(in srgb, var(--surface) 70%
 html[data-imagem] header.bg-bg { position: relative; z-index: 40; }
 /* Corpo das páginas de administração e configurações: quase transparente, a imagem aparece em volta dos cartões (que seguem sólidos para ler bem). */
 html[data-imagem] .sx-fundo { background: color-mix(in srgb, var(--bg) 18%, transparent); }
+/* Coluna de conteúdo: sobre a imagem o texto fica num painel claro/escuro semitransparente (o título não some no fundo). */
+html[data-imagem] .sx-coluna { background: color-mix(in srgb, var(--surface) 84%, transparent); border-radius: 1.4rem; margin-top: 14px; margin-bottom: 14px; }
+html[data-contraste='alto'][data-imagem] .sx-coluna { background: var(--surface); }
 html[data-contraste='alto'][data-imagem] { --bg: #ffffff; }
 html.dark[data-contraste='alto'][data-imagem] { --bg: #000000; }
 html[data-contraste='alto'][data-imagem] body { background: var(--bg); }

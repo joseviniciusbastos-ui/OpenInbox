@@ -3,6 +3,12 @@
 Regra: número novo a cada publicação. Mudança que acrescenta recurso sobe o do meio (1.1.0 → 1.2.0); correção sobe o último (1.1.0 → 1.1.1).
 A versão aparece no rodapé da barra lateral do e-mail e na tela de Administração. Ao publicar, atualize `package.json` e este arquivo.
 
+## 1.2.0 — 15/12/2026
+- Aparência com botões Salvar, Descartar e Restaurar o padrão: as escolhas são uma prévia até salvar.
+- A cor de destaque agora tinge a interface toda (fundo, cartões, bordas), nos modos claro e noturno.
+- Identidade do Sirius: cantos bem arredondados, botões em pílula, títulos fortes, faixa de destaque no topo e nos cartões.
+- Sobre a imagem de fundo, o conteúdo fica numa coluna semitransparente (o título não some).
+
 ## 1.1.0 — 15/12/2026
 - Mensagens de erro do servidor em português (cerca de 130).
 - Campo do endereço da caixa aceita o endereço inteiro (`nome@dominio`).

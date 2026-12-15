@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ANIMADAS } from '../../../shared/aparencia';
 import { apagarImagemPropria, applyAparencia, guardarImagemPropria, imagemUrl, loadAparencia, saveAparencia, temImagemPropria, type SiriusAparencia } from '../../lib/sirius-aparencia';
 import { applyTheme, type Theme } from '../../lib/theme';
 import { cn, storageGet, storageSet } from '../../lib/utils';
 import { Card, CardHeader } from '../../components/ui/misc';
 import { Field } from '../../components/ui/form';
+import { Button } from '../../components/ui/button';
 
 // As mesmas escolhas da janela "Personalizar o painel" do Sirius (cor, texto, letra, contraste, animações), guardadas neste navegador.
 // Quando se abre o e-mail pelo botão do painel, as escolhas do painel chegam aqui sozinhas.
@@ -51,14 +52,48 @@ function Opcoes({ rotulo, valor, opcoes, onChange }: { rotulo: string; valor: st
 }
 
 export function SiriusAparenciaCard() {
-  const [a, setA] = useState<SiriusAparencia>(() => loadAparencia());
-  const [tema, setTema] = useState<Theme>(() => storageGet<Theme>('oi.theme', 'system'));
+  // As escolhas só valem de verdade depois de "Salvar"; até lá a tela mostra uma prévia e "Descartar" volta ao que estava salvo.
+  const [salvo, setSalvo] = useState<{ a: SiriusAparencia; tema: Theme }>(() => ({ a: loadAparencia(), tema: storageGet<Theme>('oi.theme', 'system') }));
+  const [a, setA] = useState<SiriusAparencia>(salvo.a);
+  const [tema, setTema] = useState<Theme>(salvo.tema);
+  const [aviso, setAviso] = useState('');
+  const salvoRef = useRef(salvo);
+  salvoRef.current = salvo;
+  // Ao sair da tela sem salvar, a prévia é desfeita.
+  useEffect(
+    () => () => {
+      applyAparencia(salvoRef.current.a);
+      applyTheme(salvoRef.current.tema);
+    },
+    [],
+  );
+  const mudou = JSON.stringify(a) !== JSON.stringify(salvo.a) || tema !== salvo.tema;
   const muda = (patch: Partial<SiriusAparencia>) => {
     const novo = { ...a, ...patch };
     for (const k of Object.keys(novo) as (keyof SiriusAparencia)[]) if (!novo[k]) delete novo[k];
     setA(novo);
-    saveAparencia(novo);
+    setAviso('');
     applyAparencia(novo);
+  };
+  const salvar = () => {
+    saveAparencia(a);
+    storageSet('oi.theme', tema);
+    setSalvo({ a, tema });
+    setAviso('Aparência salva neste navegador.');
+  };
+  const descartar = () => {
+    setA(salvo.a);
+    setTema(salvo.tema);
+    applyAparencia(salvo.a);
+    applyTheme(salvo.tema);
+    setAviso('');
+  };
+  const restaurarPadrao = () => {
+    setA({});
+    setTema('system');
+    applyAparencia({});
+    applyTheme('system');
+    setAviso('');
   };
   const arquivo = useRef<HTMLInputElement>(null);
   const [erroImagem, setErroImagem] = useState('');
@@ -82,13 +117,13 @@ export function SiriusAparenciaCard() {
     if (a.imagem) novo.imagem = a.imagem;
     if (a.animar) novo.animar = a.animar;
     setA(novo);
-    saveAparencia(novo);
+    setAviso('');
     applyAparencia(novo);
     mudaTema(p.tema ?? 'system');
   };
   const mudaTema = (t: Theme) => {
     setTema(t);
-    storageSet('oi.theme', t);
+    setAviso('');
     applyTheme(t);
   };
   return (
@@ -232,6 +267,14 @@ export function SiriusAparenciaCard() {
             opcoes={[['', 'Creme (padrão)'], ['branco', 'Branco'], ['frio', 'Cinza-azulado'], ['verde', 'Verde claro'], ['rosado', 'Rosado']]}
           />
         </Field>
+      </div>
+      <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-2.5 rounded-b-xl border-t border-border bg-surface px-5 py-3.5">
+        <Button variant="primary" size="lg" onClick={salvar} disabled={!mudou}>Salvar</Button>
+        <Button variant="secondary" size="lg" onClick={descartar} disabled={!mudou}>Descartar</Button>
+        <Button variant="ghost" size="lg" onClick={restaurarPadrao}>Restaurar o padrão</Button>
+        <span role="status" className={cn('text-[13px] font-bold', mudou ? 'text-warning' : 'text-success')}>
+          {mudou ? 'Você tem alterações que ainda não foram salvas (é só uma prévia).' : aviso}
+        </span>
       </div>
     </Card>
   );
