@@ -49,7 +49,7 @@ export default function SettingsPage() {
           {MAIL_SECTIONS.map((m) => link(m.id, m.label, MAIL_ICONS[m.id], search))}
         </nav>
       </aside>
-      <div className="sx-painel scroll-thin min-h-0 flex-1 overflow-y-auto">
+      <div className="sx-fundo scroll-thin min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto max-w-3xl px-4 pt-6 pb-12 sm:px-8 lg:pt-8">
           <Routes>
             {ACCOUNT.map((a) => (

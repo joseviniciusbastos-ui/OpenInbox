@@ -80,11 +80,13 @@ html.dark[data-imagem] { --bg: color-mix(in srgb, #10161f 68%, transparent); }
 html[data-imagem] body { background: var(--fundo-img) center / cover fixed no-repeat, #f6f3ec; }
 html.dark[data-imagem] body { background: var(--fundo-img) center / cover fixed no-repeat, #10161f; }
 html[data-imagem] .bg-bg { -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
-html[data-imagem] .sx-painel { background: color-mix(in srgb, var(--surface) 90%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+html[data-imagem] .sx-painel { background: color-mix(in srgb, var(--surface) 70%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+/* Corpo das páginas de administração e configurações: quase transparente, a imagem aparece em volta dos cartões (que seguem sólidos para ler bem). */
+html[data-imagem] .sx-fundo { background: color-mix(in srgb, var(--bg) 18%, transparent); }
 html[data-contraste='alto'][data-imagem] { --bg: #ffffff; }
 html.dark[data-contraste='alto'][data-imagem] { --bg: #000000; }
 html[data-contraste='alto'][data-imagem] body { background: var(--bg); }
-html[data-contraste='alto'][data-imagem] .sx-painel { background: var(--surface); }
+html[data-contraste='alto'][data-imagem] .sx-painel, html[data-contraste='alto'][data-imagem] .sx-fundo { background: var(--surface); }
 
 /* Cores de destaque (as mesmas do painel; "Outra cor" vem do JS como estilo inline) */
 html[data-cor="ceu"]{--accent:#0369A1;--accent-soft:#DCF0FB}
