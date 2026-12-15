@@ -3,7 +3,7 @@
 // (#ap_cor=verde&ap_texto=grande ...). Aqui só se aceita valor de lista fechada (nunca texto livre) e se guarda neste navegador. Nada disso é segredo e nada vai ao servidor.
 import { storageGet, storageSet } from './utils';
 import { applyTheme } from './theme';
-import { sanitize, type SiriusAparencia } from '../../shared/aparencia';
+import { ANIMADAS, sanitize, type SiriusAparencia } from '../../shared/aparencia';
 
 export { sanitize };
 export type { SiriusAparencia };
@@ -28,13 +28,13 @@ function setAttr(name: string, value: string | undefined): void {
 const KEY_PROPRIA = 'sirius.fundo-propria';
 
 // Endereço da imagem de fundo escolhida; 'propria' é a foto que a pessoa enviou (guardada só neste navegador, nunca vai ao servidor).
-export function imagemUrl(id: string | undefined): string | null {
+export function imagemUrl(id: string | undefined, animada = false): string | null {
   if (!id) return null;
   if (id === 'propria') {
     const d = storageGet<string>(KEY_PROPRIA, '');
     return /^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(d) ? d : null;
   }
-  return `/fundos/${id}.svg`;
+  return `/fundos/${id}${animada && ANIMADAS.has(id) ? '.anim' : ''}.svg`;
 }
 
 export function temImagemPropria(): boolean {
@@ -82,7 +82,9 @@ export function applyAparencia(a: SiriusAparencia): void {
     root.style.removeProperty('--accent-soft');
   }
   setAttr('data-fundo', a.fundo);
-  const img = imagemUrl(a.imagem);
+  // Animação só se a pessoa não desligou, não pediu "menos animações" e o aparelho não pede menos movimento.
+  const mexe = a.animar !== 'nao' && a.movimento !== 'reduzido' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const img = imagemUrl(a.imagem, mexe);
   setAttr('data-imagem', img ? a.imagem : undefined);
   if (img) root.style.setProperty('--fundo-img', `url("${img}")`);
   else root.style.removeProperty('--fundo-img');
@@ -103,6 +105,7 @@ export function saveAparencia(a: SiriusAparencia): void {
   if (a.corp) plain.corp = a.corp;
   if (a.fundo) plain.fundo = a.fundo;
   if (a.imagem) plain.imagem = a.imagem;
+  if (a.animar) plain.animar = a.animar;
   if (a.texto) plain.texto = a.texto;
   if (a.fonte) plain.fonte = a.fonte;
   if (a.contraste) plain.contraste = a.contraste;

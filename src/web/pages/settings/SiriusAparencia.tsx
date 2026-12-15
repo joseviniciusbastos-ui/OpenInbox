@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { ANIMADAS } from '../../../shared/aparencia';
 import { apagarImagemPropria, applyAparencia, guardarImagemPropria, imagemUrl, loadAparencia, saveAparencia, temImagemPropria, type SiriusAparencia } from '../../lib/sirius-aparencia';
 import { applyTheme, type Theme } from '../../lib/theme';
 import { cn, storageGet, storageSet } from '../../lib/utils';
@@ -79,6 +80,7 @@ export function SiriusAparenciaCard() {
     if (a.corp) novo.corp = a.corp;
     if (a.fundo) novo.fundo = a.fundo;
     if (a.imagem) novo.imagem = a.imagem;
+    if (a.animar) novo.animar = a.animar;
     setA(novo);
     saveAparencia(novo);
     applyAparencia(novo);
@@ -209,6 +211,17 @@ export function SiriusAparenciaCard() {
               </button>
             )}
           </div>
+          {a.imagem && ANIMADAS.has(a.imagem) && (
+            <div className="mt-3">
+              <Opcoes
+                rotulo="Movimento da imagem"
+                valor={a.animar ?? ''}
+                onChange={(v) => muda({ animar: v === 'nao' ? 'nao' : undefined })}
+                opcoes={[['', 'Imagem com movimento leve'], ['nao', 'Imagem parada']]}
+              />
+              {(a.movimento === 'reduzido') && <p className="mt-1.5 text-[12.5px] text-muted">Como "Menos animações" está ligado, a imagem fica parada de qualquer forma.</p>}
+            </div>
+          )}
           {erroImagem && <p role="alert" className="mt-1.5 text-[13px] font-bold text-danger">{erroImagem}</p>}
         </Field>
         <Field label="Fundo da página (modo claro)">
