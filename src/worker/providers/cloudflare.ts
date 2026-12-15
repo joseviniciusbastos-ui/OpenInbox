@@ -45,7 +45,7 @@ function providerError(e: unknown): ProviderError {
     case 10105:
       return failed('Cloudflare Email Sending requires the Workers Paid plan on this account.');
     case 10200:
-      return failed('Cloudflare rejected the message: it is larger than 25 MB including attachments.');
+      return failed('A Cloudflare recusou a mensagem: ela passa de 25 MB com os anexos.');
     case 10203:
       return failed('Email Sending is not enabled for this domain in Cloudflare (Email Service > Email Sending), or it is switched off.');
     case 10207:
@@ -74,7 +74,7 @@ export class CloudflareAdapter implements ProviderAdapter {
   private async client() {
     const settings = await loadSettings(this.env.DB);
     const token = await cfToken(this.env, settings);
-    if (!token) throw new ProviderError('Connect a Cloudflare API token first (Integrations > Cloudflare).');
+    if (!token) throw new ProviderError('Conecte antes um token de API da Cloudflare (Integrações > Cloudflare).');
     if (!settings.cfAccountId) throw new ProviderError('OpenInbox does not know your Cloudflare account yet. Finish setup first.');
     return { cf: new Cloudflare(token, this.env.CF_API_BASE || DEFAULT_CF_API), accountId: settings.cfAccountId };
   }

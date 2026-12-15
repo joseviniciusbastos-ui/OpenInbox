@@ -47,23 +47,23 @@ export async function setupStatus(env: Env, host: string, refresh = false): Prom
   try {
     await first(env.DB, 'SELECT COUNT(*) AS n FROM users');
     settings = await loadSettings(env.DB, true);
-    checks.database = { ok: true, message: 'Database is ready.' };
+    checks.database = { ok: true, message: 'O banco de dados está pronto.' };
   } catch (e) {
-    checks.database = { ok: false, message: `Database error: ${errorMessage(e)}` };
+    checks.database = { ok: false, message: `Erro no banco de dados: ${errorMessage(e)}` };
   }
 
   const state = settings ? await keyState(env, settings) : 'missing';
   const key = env.ENCRYPTION_KEY ?? '';
   checks.encryptionKey =
     state === 'missing'
-      ? { ok: false, pending: true, state, message: 'Created for you when you connect Cloudflare below.' }
+      ? { ok: false, pending: true, state, message: 'Criada para você quando conectar a Cloudflare abaixo.' }
       : state === 'activating'
-        ? { ok: false, pending: true, state, message: 'Saving the new key to this Worker. This takes a few seconds.' }
+        ? { ok: false, pending: true, state, message: 'Salvando a nova chave neste Worker. Leva alguns segundos.' }
         : state === 'generated'
-          ? { ok: true, state, message: 'Recovery key created and saved to this Worker as ENCRYPTION_KEY.' }
+          ? { ok: true, state, message: 'Chave de recuperação criada e salva neste Worker como ENCRYPTION_KEY.' }
           : key.length < 32
-            ? { ok: true, warning: true, state, message: `ENCRYPTION_KEY is short (${key.length} characters). 32 or more is recommended.` }
-            : { ok: true, state, message: 'Encryption key is set.' };
+            ? { ok: true, warning: true, state, message: `A ENCRYPTION_KEY é curta (${key.length} caracteres). Recomenda-se 32 ou mais.` }
+            : { ok: true, state, message: 'A chave de criptografia está definida.' };
 
   const empty: SetupStatus = {
     setupComplete: !!settings?.setupCompletedAt,
@@ -73,10 +73,10 @@ export async function setupStatus(env: Env, host: string, refresh = false): Prom
         ok: false,
         source: null,
         message:
-          state === 'missing' ? 'No Cloudflare API token yet. Paste one below.' : state === 'activating' ? 'Waiting for the new key.' : 'Waiting for the checks above.',
+          state === 'missing' ? 'Ainda não há token de API da Cloudflare. Cole um abaixo.' : state === 'activating' ? 'Waiting for the new key.' : 'Waiting for the checks above.',
       },
-      worker: { ok: false, message: 'Waiting for the Cloudflare token.' },
-      zones: { ok: false, count: 0, message: 'Waiting for the Cloudflare token.' },
+      worker: { ok: false, message: 'Aguardando o token da Cloudflare.' },
+      zones: { ok: false, count: 0, message: 'Aguardando o token da Cloudflare.' },
     },
     permissions: [],
     zones: [],
@@ -91,16 +91,16 @@ export async function setupStatus(env: Env, host: string, refresh = false): Prom
     return empty;
   }
   if (!cf) {
-    empty.checks.cloudflare = { ok: false, source: null, message: 'No Cloudflare API token yet. Paste one below.' };
+    empty.checks.cloudflare = { ok: false, source: null, message: 'Ainda não há token de API da Cloudflare. Cole um abaixo.' };
     return empty;
   }
   const source = env.CF_API_TOKEN ? 'secret' : 'stored';
   const token = await verifyToken(cf);
   if (!token.valid) {
-    empty.checks.cloudflare = { ok: false, source, message: token.message ?? 'Cloudflare rejected the token.' };
+    empty.checks.cloudflare = { ok: false, source, message: token.message ?? 'A Cloudflare recusou o token.' };
     return empty;
   }
-  checks.cloudflare = { ok: true, source, message: `Token is valid (${token.kind === 'account' ? 'account' : 'user'} token).` };
+  checks.cloudflare = { ok: true, source, message: `Token válido (token de ${token.kind === 'account' ? 'conta' : 'usuário'}).` };
 
   let identity = settings.cfAccountId && settings.cfWorkerName && !refresh
     ? { accountId: settings.cfAccountId, accountName: settings.cfAccountName ?? '', workerName: settings.cfWorkerName, workersSubdomain: settings.cfWorkersSubdomain, d1Id: settings.cfD1Id }
@@ -125,7 +125,7 @@ export async function setupStatus(env: Env, host: string, refresh = false): Prom
       name: identity.workerName,
       subdomain: identity.workersSubdomain,
       accountName: identity.accountName,
-      message: `Found the ${identity.workerName} Worker in ${identity.accountName || 'your account'}.`,
+      message: `Worker ${identity.workerName} encontrado em ${identity.accountName || 'sua conta'}.`,
     };
   }
 
@@ -135,13 +135,13 @@ export async function setupStatus(env: Env, host: string, refresh = false): Prom
     const access = await zoneAccess(cf, listed.map((z) => z.id));
     zones = listed.map((z) => ({ id: z.id, name: z.name, status: z.status, usable: access.get(z.id) ?? null }));
     const usable = zones.filter((z) => z.usable !== false).length;
-    const n = `${zones.length} domain${zones.length === 1 ? '' : 's'}`;
+    const n = `${zones.length} ${zones.length === 1 ? 'domínio' : 'domínios'}`;
     checks.zones = !zones.length
-      ? { ok: false, count: 0, message: 'No domains in this account. Add your domain to Cloudflare first, then reload.' }
+      ? { ok: false, count: 0, message: 'Não há domínios nesta conta. Adicione antes o seu domínio à Cloudflare e recarregue.' }
       : !usable
-        ? { ok: false, count: zones.length, message: `The token can't manage any of the ${n} it can see. Give it DNS: Edit and make sure its zone resources include the domains you want to use.` }
+        ? { ok: false, count: zones.length, message: `O token não consegue gerenciar nenhum dos ${n} que enxerga. Dê a ele a permissão DNS: Editar e confira se os recursos de zona incluem os domínios que você quer usar.` }
         : usable < zones.length
-          ? { ok: true, count: zones.length, message: `${usable} of ${n} can be used with this token.` }
+          ? { ok: true, count: zones.length, message: `${usable} de ${n} podem ser usados com este token.` }
           : { ok: true, count: zones.length, message: `${n} found.` };
   } catch (e) {
     checks.zones = { ok: false, count: 0, message: errorMessage(e) };
@@ -173,13 +173,13 @@ export async function keyState(env: Env, settings: AppSettings): Promise<KeyStat
 export async function connectToken(env: Env, host: string, token: string, newKey = false): Promise<{ recoveryKey: string | null }> {
   const cf = new Cloudflare(token, env.CF_API_BASE || DEFAULT_CF_API);
   const check = await verifyToken(cf);
-  if (!check.valid) throw new HttpError(400, 'invalid_token', check.message ?? 'Cloudflare rejected this token.');
+  if (!check.valid) throw new HttpError(400, 'invalid_token', check.message ?? 'A Cloudflare recusou este token.');
   let identity;
   try {
     identity = await detectWorker(cf, host, env.WORKER_NAME);
   } catch (e) {
     if (e instanceof CfError && !e.isAuth) throw e;
-    throw new HttpError(400, 'worker_not_found', `This token can't see this Worker, so it can't prove the deployment is yours. ${errorMessage(e)}`);
+    throw new HttpError(400, 'worker_not_found', `Este token não enxerga este Worker e, por isso, não prova que a instalação é sua. ${errorMessage(e)}`);
   }
 
   const state = await keyState(env, await loadSettings(env.DB, true));
@@ -192,7 +192,7 @@ export async function connectToken(env: Env, host: string, token: string, newKey
       await putWorkerSecret(cf, identity.accountId, identity.workerName, 'ENCRYPTION_KEY', recoveryKey);
     } catch (e) {
       if (e instanceof CfError && e.isAuth) {
-        throw new HttpError(400, 'cloudflare_permission', 'The token needs Account → Workers Scripts → Edit to save the recovery key to this Worker.');
+        throw new HttpError(400, 'cloudflare_permission', 'O token precisa da permissão Conta → Workers Scripts → Editar para salvar a chave de recuperação neste Worker.');
       }
       throw e;
     }

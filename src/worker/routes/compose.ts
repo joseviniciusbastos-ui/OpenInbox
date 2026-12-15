@@ -53,12 +53,12 @@ compose.post('/uploads', async (c) => {
   const user = currentUser(c);
   const settings = await loadSettings(c.env.DB);
   const store = settings.storageMode === 'r2' ? await r2Store(c.env, settings) : null;
-  if (!store) throw new HttpError(409, 'attachments_disabled', 'Attachments are off. An admin can enable them in Admin > Integrations > Attachments.');
+  if (!store) throw new HttpError(409, 'attachments_disabled', 'Os anexos estão desligados. Um administrador pode ligá-los em Administração > Integrações > Anexos.');
   const length = Number(c.req.header('content-length') ?? 0);
-  if (length > MAX_UPLOAD) throw badRequest('Files can be at most 20 MB.');
+  if (length > MAX_UPLOAD) throw badRequest('Os arquivos podem ter no máximo 20 MB.');
   const bytes = new Uint8Array(await c.req.arrayBuffer());
-  if (!bytes.byteLength) throw badRequest('Empty file.');
-  if (bytes.byteLength > MAX_UPLOAD) throw badRequest('Files can be at most 20 MB.');
+  if (!bytes.byteLength) throw badRequest('Arquivo vazio.');
+  if (bytes.byteLength > MAX_UPLOAD) throw badRequest('Os arquivos podem ter no máximo 20 MB.');
   const filename = decodeURIComponent(c.req.header('x-filename') ?? 'attachment').replace(/[\r\n"\\/]/g, '_').slice(0, 200) || 'attachment';
   const contentType = (c.req.header('content-type') ?? 'application/octet-stream').split(';')[0].trim().slice(0, 100) || 'application/octet-stream';
   const id = crypto.randomUUID();

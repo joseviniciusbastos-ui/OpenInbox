@@ -73,6 +73,19 @@ html[data-fundo="frio"]:not(.dark) { --bg: #eef2f7; }
 html[data-fundo="verde"]:not(.dark) { --bg: #eef4ee; }
 html[data-fundo="rosado"]:not(.dark) { --bg: #f8f1f1; }
 
+/* Imagem de fundo (como os temas do Gmail): a figura fica atrás de tudo; cabeçalho e menus laterais ficam translúcidos e as áreas de leitura ganham um véu
+   para o texto continuar legível. Alto contraste desliga a imagem. */
+html[data-imagem] { --bg: color-mix(in srgb, #f6f3ec 66%, transparent); }
+html.dark[data-imagem] { --bg: color-mix(in srgb, #10161f 68%, transparent); }
+html[data-imagem] body { background: var(--fundo-img) center / cover fixed no-repeat, #f6f3ec; }
+html.dark[data-imagem] body { background: var(--fundo-img) center / cover fixed no-repeat, #10161f; }
+html[data-imagem] .bg-bg { -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
+html[data-imagem] .sx-painel { background: color-mix(in srgb, var(--surface) 90%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+html[data-contraste='alto'][data-imagem] { --bg: #ffffff; }
+html.dark[data-contraste='alto'][data-imagem] { --bg: #000000; }
+html[data-contraste='alto'][data-imagem] body { background: var(--bg); }
+html[data-contraste='alto'][data-imagem] .sx-painel { background: var(--surface); }
+
 /* Cores de destaque (as mesmas do painel; "Outra cor" vem do JS como estilo inline) */
 html[data-cor="ceu"]{--accent:#0369A1;--accent-soft:#DCF0FB}
 html[data-cor="dourado"]{--accent:#8A5A00;--accent-soft:#FFF0C7}

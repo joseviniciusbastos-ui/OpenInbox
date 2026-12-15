@@ -12,12 +12,12 @@ export const csrfProtection: MiddlewareHandler<AppBindings> = async (c, next) =>
   if (SAFE_METHODS.has(c.req.method) || c.req.path.startsWith('/api/webhooks/') || c.req.path === '/api/sirius/aviso-caixa') return next();
   const origin = c.req.header('origin');
   const self = new URL(c.req.url).origin;
-  if (origin && origin !== self) throw new HttpError(403, 'csrf', 'Cross-site request blocked.');
+  if (origin && origin !== self) throw new HttpError(403, 'csrf', 'Pedido de outro site bloqueado.');
   const site = c.req.header('sec-fetch-site');
-  if (!origin && site && site !== 'same-origin' && site !== 'none') throw new HttpError(403, 'csrf', 'Cross-site request blocked.');
+  if (!origin && site && site !== 'same-origin' && site !== 'none') throw new HttpError(403, 'csrf', 'Pedido de outro site bloqueado.');
   const cookie = getCookie(c, CSRF_COOKIE);
   const header = c.req.header('x-csrf-token');
-  if (!cookie || !header || cookie !== header) throw new HttpError(403, 'csrf', 'Your session token is missing or stale. Reload the page.');
+  if (!cookie || !header || cookie !== header) throw new HttpError(403, 'csrf', 'A sua sessão expirou ou não foi encontrada. Recarregue a página.');
   return next();
 };
 
@@ -32,19 +32,19 @@ export const requireUser: MiddlewareHandler<AppBindings> = async (c, next) => {
   const user = c.get('user');
   const session = c.get('session');
   if (!user || !session) throw unauthorized();
-  if (session.mfaPending) throw new HttpError(401, 'mfa_required', 'Enter your two-factor code.');
-  if (user.mustChangePassword) throw new HttpError(403, 'password_change_required', 'Choose a new password first.');
+  if (session.mfaPending) throw new HttpError(401, 'mfa_required', 'Digite o código da verificação em duas etapas.');
+  if (user.mustChangePassword) throw new HttpError(403, 'password_change_required', 'Escolha antes uma nova senha.');
   return next();
 };
 
 export const requireAdmin: MiddlewareHandler<AppBindings> = async (c, next) => {
   const user = c.get('user');
-  if (!user || (user.role !== 'admin' && user.role !== 'owner')) throw forbidden('Only admins can do this.');
+  if (!user || (user.role !== 'admin' && user.role !== 'owner')) throw forbidden('Só administradores podem fazer isto.');
   return next();
 };
 
 export const requireOwner: MiddlewareHandler<AppBindings> = async (c, next) => {
-  if (c.get('user')?.role !== 'owner') throw forbidden('Only the owner can do this.');
+  if (c.get('user')?.role !== 'owner') throw forbidden('Só o dono pode fazer isto.');
   return next();
 };
 

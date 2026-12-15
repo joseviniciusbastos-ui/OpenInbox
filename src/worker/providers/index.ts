@@ -42,7 +42,7 @@ export function createAdapter(env: Env, type: ProviderType, config: ProviderConf
     case 'smtp':
       return new SmtpAdapter(config as SmtpConfig);
     default:
-      throw badRequest(`Unknown provider type ${String(type)}`);
+      throw badRequest(`Tipo de provedor desconhecido: ${String(type)}`);
   }
 }
 
@@ -55,17 +55,17 @@ export function parseProviderConfig(type: ProviderType, input: Record<string, un
   const str = (k: string) => (typeof input[k] === 'string' ? (input[k] as string).trim() : '');
   if (type === 'cloudflare') return {};
   if (type === 'resend' || type === 'brevo') {
-    if (!str('apiKey')) throw badRequest('Enter the API key.');
+    if (!str('apiKey')) throw badRequest('Informe a chave de API.');
     return { apiKey: str('apiKey') };
   }
   if (type === 'mailjet') {
-    if (!str('apiKey') || !str('apiSecret')) throw badRequest('Enter the API key and secret key.');
+    if (!str('apiKey') || !str('apiSecret')) throw badRequest('Informe a chave de API e a chave secreta.');
     return { apiKey: str('apiKey'), apiSecret: str('apiSecret') };
   }
   const port = Number(input.port);
-  if (!str('host')) throw badRequest('Enter the SMTP server.');
-  if (!Number.isInteger(port) || port <= 0 || port > 65535) throw badRequest('Enter a valid port.');
-  if (port === 25) throw badRequest('Port 25 is blocked on Cloudflare Workers. Use 587 (STARTTLS) or 465 (TLS).');
+  if (!str('host')) throw badRequest('Informe o servidor SMTP.');
+  if (!Number.isInteger(port) || port <= 0 || port > 65535) throw badRequest('Informe uma porta válida.');
+  if (port === 25) throw badRequest('A porta 25 é bloqueada no Cloudflare Workers. Use 587 (STARTTLS) ou 465 (TLS).');
   const security = input.security === 'starttls' || input.security === 'tls' ? input.security : port === 465 ? 'tls' : 'starttls';
   return { host: str('host'), port, security, username: str('username'), password: typeof input.password === 'string' ? input.password : '' };
 }

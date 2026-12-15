@@ -17,7 +17,7 @@ import { logError } from '../lib/log';
 
 export async function getProvider(db: D1Database, id: number): Promise<ProviderRow> {
   const p = await first<ProviderRow>(db, 'SELECT * FROM providers WHERE id = ?', id);
-  if (!p) throw notFound('Provider not found.');
+  if (!p) throw notFound('Provedor não encontrado.');
   return p;
 }
 
@@ -170,7 +170,7 @@ export async function testProvider(env: Env, id: number): Promise<{ ok: boolean;
 export async function deleteProvider(env: Env, id: number): Promise<void> {
   const p = await getProvider(env.DB, id);
   const dependent = await first<{ name: string }>(env.DB, 'SELECT name FROM domains WHERE provider_id = ? LIMIT 1', id);
-  if (dependent) throw conflict(`${dependent.name} is set to send through ${p.name}. Change that domain first.`);
+  if (dependent) throw conflict(`${dependent.name} está configurado para enviar por ${p.name}. Troque antes o provedor desse domínio.`);
   await removeWebhook(env, p);
   const stmts = [env.DB.prepare('DELETE FROM providers WHERE id = ?').bind(id)];
   if (p.is_default) {
@@ -202,7 +202,7 @@ export interface DomainSyncResult {
 export async function setupSendingDomain(env: Env, settings: AppSettings, providerId: number, domainId: number): Promise<DomainSyncResult> {
   const p = await getProvider(env.DB, providerId);
   const d = await first<{ id: number; name: string; zone_id: string }>(env.DB, 'SELECT id, name, zone_id FROM domains WHERE id = ?', domainId);
-  if (!d) throw notFound('Domain not found.');
+  if (!d) throw notFound('Domínio não encontrado.');
   const adapter = await adapterFor(env, p);
   let setup: DomainSetup;
   try {
@@ -236,7 +236,7 @@ export async function checkSendingDomain(env: Env, providerId: number, domainId:
     providerId,
     domainId,
   );
-  if (!row) throw notFound('Set up this domain with the provider first.');
+  if (!row) throw notFound('Configure antes este domínio no provedor.');
   const adapter = await adapterFor(env, p);
   try {
     const setup = await adapter.checkDomain(row.name, row.external_id);

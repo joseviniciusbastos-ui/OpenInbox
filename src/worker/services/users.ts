@@ -32,7 +32,7 @@ export interface UserRow {
 
 export async function getUser(db: D1Database, id: number): Promise<UserRow> {
   const u = await first<UserRow>(db, 'SELECT * FROM users WHERE id = ?', id);
-  if (!u) throw notFound('User not found.');
+  if (!u) throw notFound('Usuário não encontrado.');
   return u;
 }
 
@@ -81,7 +81,7 @@ export async function claimInstance(env: Env, cf: Cloudflare, input: ClaimInput,
       auditStmt(env.DB, { userId, action: 'setup.claimed', target: address, ip }),
     ]);
   } catch (e) {
-    if (isUniqueViolation(e)) throw conflict('This instance has already been set up. Sign in instead.', 'already_setup');
+    if (isUniqueViolation(e)) throw conflict('Esta instalação já foi configurada. Entre com a sua conta.', 'already_setup');
     throw e;
   }
   clearSettingsCache();
@@ -148,14 +148,14 @@ export async function createUser(env: Env, actor: SessionUser, input: CreateUser
 
   if (input.newMailbox) {
     const domain = await first<{ id: number; name: string }>(env.DB, 'SELECT id, name FROM domains WHERE id = ?', input.newMailbox.domainId);
-    if (!domain) throw notFound('Domain not found.');
+    if (!domain) throw notFound('Domínio não encontrado.');
     const address = validateNewAddress(input.newMailbox.localPart, domain.name);
     await assertAddressFree(env.DB, address);
     email ||= address;
     const mb = mailboxStatements(env.DB, { domainId: domain.id, address, displayName: input.name.trim() });
     statements.push(...mb.statements, memberStatement(env.DB, mb.mailboxId, userId, true));
   }
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw badRequest('Enter a valid login email.');
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw badRequest('Informe um e-mail de login válido.');
   for (const mailboxId of input.mailboxIds ?? []) statements.push(memberStatement(env.DB, mailboxId, userId, true));
   try {
     await env.DB.batch([
@@ -166,7 +166,7 @@ export async function createUser(env: Env, actor: SessionUser, input: CreateUser
       auditStmt(env.DB, { userId: actor.id, action: 'user.created', target: email, details: { role: input.role }, ip }),
     ]);
   } catch (e) {
-    if (isUniqueViolation(e)) throw conflict(`${email} already has an account or is in use.`);
+    if (isUniqueViolation(e)) throw conflict(`${email} já tem conta ou está em uso.`);
     throw e;
   }
   return { id: userId, email, password };
@@ -180,8 +180,8 @@ export async function updateUser(
   ip: string,
 ): Promise<void> {
   const u = await getUser(env.DB, id);
-  if (u.role === 'owner' && (patch.role || patch.status === 'disabled')) throw forbidden('The owner cannot be demoted or disabled.');
-  if (u.id === actor.id && patch.status === 'disabled') throw forbidden('You cannot disable yourself.');
+  if (u.role === 'owner' && (patch.role || patch.status === 'disabled')) throw forbidden('O dono não pode ser rebaixado nem desativado.');
+  if (u.id === actor.id && patch.status === 'disabled') throw forbidden('Você não pode desativar a si mesmo.');
   const email = patch.email?.trim().toLowerCase() ?? u.email;
   try {
     await env.DB.batch([
@@ -196,14 +196,14 @@ export async function updateUser(
       auditStmt(env.DB, { userId: actor.id, action: 'user.updated', target: u.email, details: patch, ip }),
     ]);
   } catch (e) {
-    if (isUniqueViolation(e)) throw conflict(`${email} is already used by another account.`);
+    if (isUniqueViolation(e)) throw conflict(`${email} já é usado por outra conta.`);
     throw e;
   }
 }
 
 export async function resetUserPassword(env: Env, actor: SessionUser, id: number, ip: string): Promise<string> {
   const u = await getUser(env.DB, id);
-  if (u.role === 'owner' && actor.id !== u.id) throw forbidden('Only the owner can reset the owner password.');
+  if (u.role === 'owner' && actor.id !== u.id) throw forbidden('Só o dono pode redefinir a senha do dono.');
   const password = generatePassword();
   await env.DB.batch([
     env.DB.prepare('UPDATE users SET password_hash = ?, must_change_password = 1 WHERE id = ?').bind(await hashPassword(password), id),
@@ -215,7 +215,7 @@ export async function resetUserPassword(env: Env, actor: SessionUser, id: number
 
 export async function resetUserTotp(env: Env, actor: SessionUser, id: number, ip: string): Promise<void> {
   const u = await getUser(env.DB, id);
-  if (u.role === 'owner' && actor.id !== u.id) throw forbidden('Only the owner can change the owner account.');
+  if (u.role === 'owner' && actor.id !== u.id) throw forbidden('Só o dono pode alterar a conta do dono.');
   await env.DB.batch([
     env.DB.prepare('UPDATE users SET totp_enabled = 0, totp_secret = NULL, recovery_codes = NULL WHERE id = ?').bind(id),
     auditStmt(env.DB, { userId: actor.id, action: 'user.2fa_reset', target: u.email, ip }),
@@ -224,8 +224,8 @@ export async function resetUserTotp(env: Env, actor: SessionUser, id: number, ip
 
 export async function deleteUser(env: Env, actor: SessionUser, id: number, reassignTo: number | null, ip: string): Promise<void> {
   const u = await getUser(env.DB, id);
-  if (u.role === 'owner') throw forbidden('The owner account cannot be deleted.');
-  if (u.id === actor.id) throw forbidden('You cannot delete yourself.');
+  if (u.role === 'owner') throw forbidden('A conta do dono não pode ser apagada.');
+  if (u.id === actor.id) throw forbidden('Você não pode apagar a si mesmo.');
   const stmts: D1PreparedStatement[] = [];
   if (reassignTo) {
     await getUser(env.DB, reassignTo);

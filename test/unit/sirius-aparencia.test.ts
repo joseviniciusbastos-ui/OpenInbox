@@ -24,3 +24,13 @@ describe('aparência do Sirius no e-mail', () => {
     expect(sanitize({}).tema).toBe('system');
   });
 });
+
+describe('imagem de fundo', () => {
+  it('aceita só as imagens da lista', async () => {
+    const { sanitize } = await import('../../src/shared/aparencia');
+    expect(sanitize({ imagem: 'aurora' }).imagem).toBe('aurora');
+    expect(sanitize({ imagem: 'propria' }).imagem).toBe('propria');
+    expect(sanitize({ imagem: 'http://x/y.png' }).imagem).toBeUndefined();
+    expect(sanitize({ imagem: '../../etc' }).imagem).toBeUndefined();
+  });
+});

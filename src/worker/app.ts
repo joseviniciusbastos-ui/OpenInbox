@@ -38,10 +38,10 @@ app.onError((err, c) => {
   if (err instanceof ProviderError) return c.json({ error: { code: 'provider_error', message: err.message } }, 502);
   if (err instanceof EncryptionKeyError) return c.json({ error: { code: 'encryption_key', message: err.message } }, 500);
   logError('api.unhandled', err, { path: c.req.path });
-  return c.json({ error: { code: 'internal', message: 'Something went wrong. Check the Worker logs for details.' } }, 500);
+  return c.json({ error: { code: 'internal', message: 'Algo deu errado. Veja os registros do Worker para detalhes.' } }, 500);
 });
 
-app.notFound((c) => c.json({ error: { code: 'not_found', message: 'No such API route.' } }, 404));
+app.notFound((c) => c.json({ error: { code: 'not_found', message: 'Rota da API inexistente.' } }, 404));
 
 // Security headers for every API response.
 app.use('*', async (c, next) => {
@@ -59,7 +59,7 @@ app.use('*', async (c, next) => {
 app.get('/health', (c) => c.json({ ok: true, version: __APP_VERSION__ }));
 
 async function migrated(env: Env): Promise<void> {
-  if (!env.DB) throw new HttpError(500, 'no_database', 'This Worker has no D1 database bound as DB. Redeploy it from its repository so Cloudflare creates one.');
+  if (!env.DB) throw new HttpError(500, 'no_database', 'Este Worker não tem banco D1 ligado como DB. Publique-o de novo a partir do repositório para a Cloudflare criar um.');
   try {
     await ensureMigrated(env.DB);
   } catch (e) {
@@ -81,7 +81,7 @@ app.use('*', async (c, next) => {
   c.set('user', s?.user ?? null);
   c.set('session', s?.session ?? null);
   if (!path.startsWith('/api/setup/') && path !== '/api/auth/session' && !(await isSetupComplete(c.env.DB))) {
-    throw new HttpError(409, 'setup_required', 'Finish setup first.');
+    throw new HttpError(409, 'setup_required', 'Conclua antes a configuração.');
   }
   return next();
 });

@@ -14,7 +14,7 @@ export const BIMI_MAX_CERTIFICATE = 64 * 1024;
 const attrs = (tag: string) => new Map([...tag.matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map((m) => [m[1].toLowerCase(), m[2] ?? m[3]]));
 
 export function checkBimiSvg(svg: string): string | null {
-  if (new TextEncoder().encode(svg).length > BIMI_MAX_SVG) return 'The logo is larger than 32 KB, the size mail apps accept.';
+  if (new TextEncoder().encode(svg).length > BIMI_MAX_SVG) return 'A logo tem mais de 32 KB, o limite que os aplicativos de e-mail aceitam.';
   const s = svg.replace(/<!--[\s\S]*?-->/g, '');
   const root = /<svg\b[^>]*>/i.exec(s);
   if (!root) return 'This is not an SVG file.';

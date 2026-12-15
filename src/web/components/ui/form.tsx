@@ -89,7 +89,16 @@ export function AddressInput({
 }) {
   return (
     <div className="flex h-9 overflow-hidden rounded-lg border border-border bg-surface text-[13px] transition-colors focus-within:border-primary focus-within:ring-3 focus-within:ring-[var(--ring)]">
-      <input id={id} value={local} onChange={(e) => onLocal(e.target.value.trim())} placeholder={placeholder} autoFocus={autoFocus} className="min-w-0 flex-1 bg-transparent px-3 outline-none placeholder:text-faint" />
+      <input id={id} value={local} onChange={(e) => {
+          // Quem cola o endereço inteiro (nome@dominio) não erra: fica só a parte antes do @ e, se o domínio existir na lista, ele é escolhido.
+          const v = e.target.value.trim();
+          const at = v.indexOf('@');
+          if (at < 0) return onLocal(v);
+          const dom = v.slice(at + 1).toLowerCase();
+          const found = domains.find((d) => d.name.toLowerCase() === dom);
+          if (found) onDomain(found.id);
+          onLocal(v.slice(0, at));
+        }} placeholder={placeholder} autoFocus={autoFocus} className="min-w-0 flex-1 bg-transparent px-3 outline-none placeholder:text-faint" />
       <select
         value={domainId ?? ''}
         onChange={(e) => onDomain(Number(e.target.value))}

@@ -134,7 +134,7 @@ const ID_COLUMNS = 'id, mailbox_id, last_message_at, last_sent_at, snoozed_until
 // One page of a view's thread ids, for actions on every conversation in it (the client calls again
 // with the cursor until it is null, so each request stays small).
 export async function viewThreadIds(db: D1Database, p: ListParams): Promise<{ threads: { id: number; mailboxId: number }[]; nextCursor: string | null }> {
-  if (p.view === 'scheduled') throw badRequest('This view cannot be selected as a whole.');
+  if (p.view === 'scheduled') throw badRequest('Esta visualização não pode ser selecionada inteira.');
   const { rows, nextCursor } = await viewPage<ThreadRow>(db, p, ID_COLUMNS);
   return { threads: rows.map((r) => ({ id: r.id, mailboxId: r.mailbox_id })), nextCursor };
 }
@@ -144,7 +144,7 @@ export async function countView(db: D1Database, p: ListParams, cap = 10_000): Pr
   if (!p.mailboxIds.length) return { count: 0, capped: false };
   let count: number;
   if (p.view === 'label') {
-    if (!p.labelId) throw badRequest('Missing label.');
+    if (!p.labelId) throw badRequest('Falta o marcador.');
     const r = await first<{ n: number }>(
       db,
       `SELECT COUNT(*) AS n FROM (SELECT 1 FROM thread_labels tl JOIN threads t ON t.id = tl.thread_id
@@ -155,7 +155,7 @@ export async function countView(db: D1Database, p: ListParams, cap = 10_000): Pr
     );
     count = r?.n ?? 0;
   } else if (p.view === 'scheduled') {
-    throw badRequest('This view cannot be counted.');
+    throw badRequest('Esta visualização não pode ser contada.');
   } else {
     const { where } = p.view === 'assigned' ? { where: "assigned_to = ? AND folder != 'trash'" } : viewSql(p.view);
     const parts: string[] = [];
@@ -183,7 +183,7 @@ async function viewPage<T extends Pick<ThreadRow, 'id' | 'last_message_at' | 'la
   let rows: T[];
 
   if (p.view === 'label') {
-    if (!p.labelId) throw badRequest('Missing label.');
+    if (!p.labelId) throw badRequest('Falta o marcador.');
     rows = await all<T>(
       db,
       `SELECT ${columns.split(', ').map((c) => `t.${c}`).join(', ')} FROM thread_labels tl JOIN threads t ON t.id = tl.thread_id
@@ -308,7 +308,7 @@ const BODY_BUDGET = 2_500_000;
 
 export async function getThread(db: D1Database, threadId: number) {
   const t = await first<ThreadRow>(db, `SELECT ${COLUMNS} FROM threads WHERE id = ?`, threadId);
-  if (!t) throw notFound('Conversation not found.');
+  if (!t) throw notFound('Conversa não encontrada.');
   const messages = await all<MessageRow>(
     db,
     `SELECT id, direction, status, message_id, from_addr, from_name, to_addrs, cc_addrs, bcc_addrs, reply_to, delivered_to, subject, snippet, sent_at,
@@ -391,7 +391,7 @@ export async function getThread(db: D1Database, threadId: number) {
 
 export async function messageBody(db: D1Database, messageId: number): Promise<{ text: string; html: string | null; headers: [string, string][] }> {
   const b = await first<{ text: string; html: string | null; headers: string }>(db, 'SELECT text, html, headers FROM message_bodies WHERE message_id = ?', messageId);
-  if (!b) throw notFound('Message not found.');
+  if (!b) throw notFound('Mensagem não encontrada.');
   return { text: b.text, html: b.html, headers: parseJson(b.headers, []) };
 }
 
@@ -467,7 +467,7 @@ export async function applyThreadAction(
       );
       break;
     case 'snooze':
-      if (!opts.until || opts.until < now) throw badRequest('Pick a time in the future.');
+      if (!opts.until || opts.until < now) throw badRequest('Escolha um horário no futuro.');
       stmts.push(db.prepare(`UPDATE threads SET snoozed_until = ?, folder = 'inbox', updated_at = ? WHERE id IN ${inList}`).bind(opts.until, now, ...ids));
       break;
     case 'unsnooze':
@@ -475,9 +475,9 @@ export async function applyThreadAction(
       break;
     case 'label':
     case 'unlabel': {
-      if (!opts.labelId) throw badRequest('Missing label.');
+      if (!opts.labelId) throw badRequest('Falta o marcador.');
       const label = await first<{ mailbox_id: number }>(db, 'SELECT mailbox_id FROM labels WHERE id = ?', opts.labelId);
-      if (!label) throw notFound('Label not found.');
+      if (!label) throw notFound('Marcador não encontrado.');
       for (const t of threads) {
         if (t.mailboxId !== label.mailbox_id) continue;
         stmts.push(
@@ -510,7 +510,7 @@ export async function applyThreadAction(
       return;
     }
     default:
-      throw badRequest('Unknown action.');
+      throw badRequest('Ação desconhecida.');
   }
   for (const m of new Set(threads.map((t) => t.mailboxId))) stmts.push(bumpState(db, m));
   await db.batch(stmts);

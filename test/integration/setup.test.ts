@@ -67,7 +67,7 @@ describe('first-run setup', () => {
     const c = new Client();
     await c.init();
     const status = await c.get('/api/setup/status');
-    expect(status.checks.zones).toMatchObject({ ok: true, count: 2, message: '1 of 2 domains can be used with this token.' });
+    expect(status.checks.zones).toMatchObject({ ok: true, count: 2, message: '1 de 2 domínios podem ser usados com este token.' });
     expect(status.zones.map((z: { name: string; usable: boolean }) => [z.name, z.usable])).toEqual([
       ['example.com', false],
       ['workspace.dev', true],
@@ -90,7 +90,7 @@ describe('first-run setup', () => {
     await c.init();
     const status = await c.get('/api/setup/status');
     expect(status.checks.zones.ok).toBe(false);
-    expect(status.checks.zones.message).toMatch(/can't manage any of the 2 domains/);
+    expect(status.checks.zones.message).toMatch(/não consegue gerenciar nenhum dos 2 domínios/);
     expect(status.permissions.find((p: { key: string }) => p.key === 'dns').ok).toBe(false);
   });
 

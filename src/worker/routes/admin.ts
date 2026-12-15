@@ -157,7 +157,7 @@ admin.patch('/mailboxes/:id', async (c) => {
 admin.delete('/mailboxes/:id', async (c) => {
   const id = intParam(c, 'id');
   const m = await getMailbox(c.env.DB, id);
-  if (c.req.query('confirm') !== m.address) throw badRequest(`Type the address (${m.address}) to confirm deleting the mailbox and all its mail.`);
+  if (c.req.query('confirm') !== m.address) throw badRequest(`Digite o endereço (${m.address}) para confirmar a exclusão da caixa e de todos os e-mails dela.`);
   const raws = await deleteMailbox(c.env.DB, id);
   await deleteBlobs(c.env, await settingsOf(c), [...raws.d1.map((k) => ({ raw_key: k, raw_store: 'd1' as const })), ...raws.r2.map((k) => ({ raw_key: k, raw_store: 'r2' as const }))]);
   await audit(c.env.DB, { userId: currentUser(c).id, action: 'mailbox.deleted', target: m.address, ip: clientIp(c) });
@@ -234,7 +234,7 @@ admin.post('/domains', async (c) => {
   const zone = await cf.get<{ id: string; name: string }>(`/zones/${input.zoneId}`);
   const inspection = await inspectZone(cf, input.zoneId, settings.cfWorkerName);
   if (inspection.mxState === 'other' && !input.replaceMx) {
-    throw new HttpError(409, 'mx_conflict', `${zone.name} already receives mail elsewhere. Confirm that OpenInbox should take over its mail.`, { mx: inspection.mx });
+    throw new HttpError(409, 'mx_conflict', `${zone.name} já recebe e-mail em outro lugar. Confirme que o Sirius E-mail deve assumir o e-mail dele.`, { mx: inspection.mx });
   }
   const d = await createDomain(c.env.DB, zone, input.replaceMx);
   await audit(c.env.DB, { userId: currentUser(c).id, action: 'domain.added', target: zone.name, ip: clientIp(c) });
@@ -335,7 +335,7 @@ admin.post('/domains/:id/disable-rule', async (c) => {
   const d = await getDomain(c.env.DB, intParam(c, 'id'));
   const { address } = (await c.req.json()) as { address?: string };
   const rule = (await listRules(cf, d.zone_id)).find((r) => r.matchers.some((m) => m.type === 'literal' && m.value === address));
-  if (!rule) throw notFound('Rule not found.');
+  if (!rule) throw notFound('Regra não encontrada.');
   await disableRule(cf, d.zone_id, rule);
   return c.json({ ok: true });
 });
@@ -385,7 +385,7 @@ admin.post('/providers/:id/webhook', async (c) => {
 
 admin.post('/providers/:id/webhook-secret', async (c) => {
   const { secret } = (await c.req.json()) as { secret?: string };
-  if (!secret || secret.length < 10) throw badRequest('Paste the signing secret from the provider dashboard.');
+  if (!secret || secret.length < 10) throw badRequest('Cole a chave de assinatura do painel do provedor.');
   await run(c.env.DB, "UPDATE providers SET webhook_secret = ?, webhook_id = COALESCE(webhook_id, 'manual') WHERE id = ?", await encrypt(c.env, secret.trim()), intParam(c, 'id'));
   return c.json({ ok: true });
 });
@@ -425,10 +425,10 @@ admin.get('/cloudflare', async (c) => {
 
 admin.post('/cloudflare/token', async (c) => {
   const { token } = await body(c, setupTokenSchema);
-  if (c.env.CF_API_TOKEN) throw conflict('The token is set as the CF_API_TOKEN secret. Change it in the Worker settings instead.');
+  if (c.env.CF_API_TOKEN) throw conflict('O token está definido como o segredo CF_API_TOKEN. Troque-o nas configurações do Worker.');
   const cf = new Cloudflare(token, c.env.CF_API_BASE || DEFAULT_CF_API);
   const check = await verifyToken(cf);
-  if (!check.valid) throw new HttpError(400, 'invalid_token', check.message ?? 'Cloudflare rejected this token.');
+  if (!check.valid) throw new HttpError(400, 'invalid_token', check.message ?? 'A Cloudflare recusou este token.');
   await saveSettings(c.env.DB, { cfTokenEnc: await encrypt(c.env, token) });
   await audit(c.env.DB, { userId: currentUser(c).id, action: 'cloudflare.token_replaced', ip: clientIp(c) });
   return c.json({ ok: true });
@@ -487,7 +487,7 @@ admin.post('/storage/bucket', async (c) => {
   const cf = await requireCf(c.env, settings);
   const { bucket } = (await c.req.json()) as { bucket?: string };
   const name = (bucket || 'openinbox-mail').toLowerCase();
-  if (!/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(name)) throw badRequest('Bucket names use 3-63 lowercase letters, digits and dashes.');
+  if (!/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(name)) throw badRequest('Nomes de bucket usam de 3 a 63 letras minúsculas, dígitos e hifens.');
   try {
     await cf.request('POST', `/accounts/${settings.cfAccountId}/r2/buckets`, { name });
   } catch (e) {
@@ -498,13 +498,13 @@ admin.post('/storage/bucket', async (c) => {
 
 admin.post('/storage/r2', async (c) => {
   const settings = await settingsOf(c);
-  if (!settings.cfAccountId) throw conflict('OpenInbox does not know your Cloudflare account yet.');
+  if (!settings.cfAccountId) throw conflict('O Sirius E-mail ainda não conhece a sua conta da Cloudflare.');
   const input = await body(c, r2Schema);
   const config: R2Config = { accountId: settings.cfAccountId, bucket: input.bucket, accessKeyId: input.accessKeyId, secretAccessKey: input.secretAccessKey };
   try {
     await new R2S3Store(config).selfTest();
   } catch (e) {
-    throw new HttpError(400, 'r2_test_failed', `R2 test failed: ${errorMessage(e)}`);
+    throw new HttpError(400, 'r2_test_failed', `O teste do R2 falhou: ${errorMessage(e)}`);
   }
   await saveSettings(c.env.DB, { r2Enc: await encryptJson(c.env, config), storageMode: 'r2' });
   await audit(c.env.DB, { userId: currentUser(c).id, action: 'storage.r2_enabled', target: input.bucket, ip: clientIp(c) });
@@ -513,7 +513,7 @@ admin.post('/storage/r2', async (c) => {
 
 admin.post('/storage/test', async (c) => {
   const settings = await settingsOf(c);
-  if (!settings.r2Enc) throw conflict('R2 is not configured.');
+  if (!settings.r2Enc) throw conflict('O R2 não está configurado.');
   try {
     await new R2S3Store(await decryptJsonSafe(c.env, settings.r2Enc)).selfTest();
     return c.json({ ok: true });
@@ -524,9 +524,9 @@ admin.post('/storage/test', async (c) => {
 
 admin.post('/storage/mode', async (c) => {
   const { mode } = (await c.req.json()) as { mode?: string };
-  if (mode !== 'text' && mode !== 'r2') throw badRequest('Unknown mode.');
+  if (mode !== 'text' && mode !== 'r2') throw badRequest('Modo desconhecido.');
   const settings = await settingsOf(c);
-  if (mode === 'r2' && !settings.r2Enc) throw conflict('Connect R2 first.');
+  if (mode === 'r2' && !settings.r2Enc) throw conflict('Conecte o R2 primeiro.');
   await saveSettings(c.env.DB, { storageMode: mode });
   await audit(c.env.DB, { userId: currentUser(c).id, action: 'storage.mode', target: mode, ip: clientIp(c) });
   return c.json({ ok: true });

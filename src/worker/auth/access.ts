@@ -21,8 +21,8 @@ export async function assertMailbox(db: D1Database, user: SessionUser, mailboxId
     .prepare('SELECT can_send FROM mailbox_members WHERE user_id = ? AND mailbox_id = ?')
     .bind(user.id, mailboxId)
     .first<{ can_send: number }>();
-  if (!row) throw notFound('Mailbox not found.');
-  if (needSend && !row.can_send) throw forbidden('You can read this mailbox but not send from it.');
+  if (!row) throw notFound('Caixa não encontrada.');
+  if (needSend && !row.can_send) throw forbidden('Você pode ler esta caixa, mas não enviar por ela.');
   return { mailboxId, canSend: !!row.can_send };
 }
 
@@ -35,8 +35,8 @@ export async function assertThread(db: D1Database, user: SessionUser, threadId: 
     )
     .bind(user.id, threadId)
     .first<{ id: number; mailbox_id: number; can_send: number }>();
-  if (!row) throw notFound('Conversation not found.');
-  if (needSend && !row.can_send) throw forbidden('You can read this mailbox but not send from it.');
+  if (!row) throw notFound('Conversa não encontrada.');
+  if (needSend && !row.can_send) throw forbidden('Você pode ler esta caixa, mas não enviar por ela.');
   return { threadId: row.id, mailboxId: row.mailbox_id, canSend: !!row.can_send };
 }
 
@@ -49,6 +49,6 @@ export async function assertMessage(db: D1Database, user: SessionUser, messageId
     )
     .bind(user.id, messageId)
     .first<{ id: number; mailbox_id: number; thread_id: number; can_send: number }>();
-  if (!row) throw notFound('Message not found.');
+  if (!row) throw notFound('Mensagem não encontrada.');
   return { messageId: row.id, mailboxId: row.mailbox_id, threadId: row.thread_id, canSend: !!row.can_send };
 }

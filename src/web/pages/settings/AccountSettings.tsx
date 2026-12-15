@@ -110,7 +110,7 @@ function Appearance() {
             <div className="flex items-center gap-2 text-sm font-medium">
               <Bell className="h-4 w-4" /> Notificações no computador
             </div>
-            <div className="text-xs text-muted">Avisa sobre novas mensagens na caixa de entrada enquanto o OpenInbox está aberto em segundo plano (somente neste navegador).</div>
+            <div className="text-xs text-muted">Avisa sobre novas mensagens na caixa de entrada enquanto o Sirius E-mail está aberto em segundo plano (somente neste navegador).</div>
           </div>
           <Switch checked={notify} onChange={toggleNotify} label="Notificações no computador" />
         </div>

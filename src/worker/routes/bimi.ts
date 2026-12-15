@@ -9,7 +9,7 @@ export const bimi = new Hono<AppBindings>();
 
 bimi.get('/:domain/:file', async (c) => {
   const f = await senderLogoFile(c.env, c.req.param('domain'), c.req.param('file'));
-  if (!f) throw notFound('No such logo.');
+  if (!f) throw notFound('Logo não encontrada.');
   return c.body(f.body, 200, {
     'Content-Type': `${f.type}; charset=utf-8`,
     'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox",

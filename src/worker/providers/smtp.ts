@@ -145,7 +145,7 @@ export class SmtpAdapter implements ProviderAdapter {
   // SMTP has no domain API: the user publishes their provider's SPF/DKIM records, and the
   // domain health page checks them.
   async addDomain(): Promise<DomainSetup> {
-    return { externalId: null, status: 'verified', records: [], message: "Publish your SMTP provider's SPF and DKIM records for this domain." };
+    return { externalId: null, status: 'verified', records: [], message: "Publique os registros SPF e DKIM do seu provedor SMTP para este domínio." };
   }
 
   async checkDomain(): Promise<DomainSetup> {

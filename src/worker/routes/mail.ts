@@ -100,14 +100,14 @@ async function mailboxScope(c: Context<AppBindings>, param: string | undefined):
   const access = await accessibleMailboxes(c.env.DB, user);
   if (!param || param === 'all') return access.map((a) => a.mailboxId);
   const id = Number(param);
-  if (!access.some((a) => a.mailboxId === id)) throw notFound('Mailbox not found.');
+  if (!access.some((a) => a.mailboxId === id)) throw notFound('Caixa não encontrada.');
   return [id];
 }
 
 mail.get('/threads', async (c) => {
   const mailboxIds = await mailboxScope(c, c.req.query('mailbox'));
   const view = (c.req.query('view') ?? 'inbox') as Folder | 'label' | 'scheduled' | 'assigned';
-  if (![...FOLDERS, 'label', 'scheduled', 'assigned'].includes(view)) throw badRequest('Unknown view.');
+  if (![...FOLDERS, 'label', 'scheduled', 'assigned'].includes(view)) throw badRequest('Visualização desconhecida.');
   const labelId = c.req.query('label') ? Number(c.req.query('label')) : undefined;
   return c.json(await listThreads(c.env.DB, { mailboxIds, view, labelId, userId: currentUser(c).id, cursor: c.req.query('cursor') }));
 });
@@ -116,7 +116,7 @@ mail.get('/threads', async (c) => {
 mail.get('/threads/count', async (c) => {
   const mailboxIds = await mailboxScope(c, c.req.query('mailbox'));
   const view = (c.req.query('view') ?? 'inbox') as ListParams['view'];
-  if (![...FOLDERS, 'label', 'assigned'].includes(view)) throw badRequest('Unknown view.');
+  if (![...FOLDERS, 'label', 'assigned'].includes(view)) throw badRequest('Visualização desconhecida.');
   const labelId = c.req.query('label') ? Number(c.req.query('label')) : undefined;
   return c.json(await countView(c.env.DB, { mailboxIds, view, labelId, userId: currentUser(c).id }));
 });
@@ -132,7 +132,7 @@ mail.get('/threads/:id', async (c) => {
 // A sender's BIMI logo, from the cache the cron fills. Sandboxed like any SVG from outside.
 mail.get('/sender-logos/:domain', async (c) => {
   const svg = c.get('settings').senderLogos === 'on' ? await senderLogoSvg(c.env.DB, c.req.param('domain')) : null;
-  if (!svg) throw notFound('No logo.');
+  if (!svg) throw notFound('Sem logo.');
   return c.body(svg, 200, {
     'Content-Type': 'image/svg+xml; charset=utf-8',
     'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox",
@@ -157,7 +157,7 @@ async function runThreadAction(
       input.userId,
       ...boxes,
     );
-    if (member.length !== boxes.length) throw badRequest('That person is not a member of this mailbox.');
+    if (member.length !== boxes.length) throw badRequest('Essa pessoa não é membro desta caixa.');
   }
   const settings = await loadSettings(c.env.DB);
   for (let i = 0; i < threads.length; i += ACTION_CHUNK) {
@@ -218,7 +218,7 @@ mail.delete('/notes/:id', async (c) => {
   const note = await first<{ thread_id: number; user_id: number }>(c.env.DB, 'SELECT thread_id, user_id FROM thread_notes WHERE id = ?', intParam(c, 'id'));
   if (!note) throw notFound();
   const t = await assertThread(c.env.DB, user, note.thread_id);
-  if (note.user_id !== user.id && user.role === 'member') throw forbidden('You can only delete your own notes.');
+  if (note.user_id !== user.id && user.role === 'member') throw forbidden('Você só pode apagar as suas próprias notas.');
   await c.env.DB.batch([c.env.DB.prepare('DELETE FROM thread_notes WHERE id = ?').bind(intParam(c, 'id')), bumpState(c.env.DB, t.mailboxId)]);
   return c.json({ ok: true });
 });
@@ -269,11 +269,11 @@ mail.get('/attachments/:id', async (c) => {
     'SELECT id, message_id, filename, content_type, stored FROM attachments WHERE id = ?',
     intParam(c, 'id'),
   );
-  if (!a) throw notFound('Attachment not found.');
+  if (!a) throw notFound('Anexo não encontrado.');
   await assertMessage(c.env.DB, user, a.message_id);
-  if (!a.stored) throw new HttpError(404, 'not_stored', 'This attachment was not stored. Enable attachments (R2) to keep them for new mail.');
+  if (!a.stored) throw new HttpError(404, 'not_stored', 'Este anexo não foi guardado. Ative os anexos (R2) para guardá-los nos e-mails novos.');
   const bytes = await attachmentBytes(c.env, await loadSettings(c.env.DB), a.id);
-  if (!bytes) throw notFound('The attachment data is no longer available.');
+  if (!bytes) throw notFound('Os dados do anexo não estão mais disponíveis.');
   const inline = c.req.query('inline') === '1' && isInlineSafe(a.content_type);
   return new Response(bytes, {
     headers: {
@@ -295,7 +295,7 @@ mail.post('/messages/:id/unsubscribe', async (c) => {
     m.messageId,
   );
   const lu = parseJson<{ url?: string; mailto?: string; oneClick: boolean } | null>(row?.list_unsubscribe, null);
-  if (!lu) throw badRequest('This message has no unsubscribe option.');
+  if (!lu) throw badRequest('Esta mensagem não tem opção de cancelar inscrição.');
   if (lu.oneClick && lu.url) {
     const res = await fetch(lu.url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'List-Unsubscribe=One-Click', redirect: 'follow' });
     return c.json({ ok: res.ok, method: 'one-click' });
@@ -310,7 +310,7 @@ mail.post('/messages/:id/unsubscribe', async (c) => {
     } catch {
       // malformed percent-escape
     }
-    if (!isValidAddress(to)) throw badRequest('This message has an invalid unsubscribe address.');
+    if (!isValidAddress(to)) throw badRequest('Esta mensagem tem um endereço de cancelamento inválido.');
     const box = await getMailbox(c.env.DB, m.mailboxId);
     await sendSystemReply(c.env, await loadSettings(c.env.DB), {
       mailboxId: m.mailboxId,
@@ -364,14 +364,14 @@ mail.post('/mailboxes/:id/labels', async (c) => {
       bumpState(c.env.DB, mailboxId),
     ]);
   } catch {
-    throw badRequest(`A label named "${input.name}" already exists.`);
+    throw badRequest(`Já existe um marcador chamado "${input.name}".`);
   }
   return c.json({ id });
 });
 
 async function labelOwner(c: Context<AppBindings>, id: number): Promise<number> {
   const label = await first<{ mailbox_id: number }>(c.env.DB, 'SELECT mailbox_id FROM labels WHERE id = ?', id);
-  if (!label) throw notFound('Label not found.');
+  if (!label) throw notFound('Marcador não encontrado.');
   await assertMailbox(c.env.DB, currentUser(c), label.mailbox_id);
   return label.mailbox_id;
 }
@@ -427,7 +427,7 @@ mail.post('/mailboxes/:id/filters', async (c) => {
 
 async function filterOwner(c: Context<AppBindings>, id: number): Promise<number> {
   const f = await first<{ mailbox_id: number }>(c.env.DB, 'SELECT mailbox_id FROM filters WHERE id = ?', id);
-  if (!f) throw notFound('Filter not found.');
+  if (!f) throw notFound('Filtro não encontrado.');
   await assertMailbox(c.env.DB, currentUser(c), f.mailbox_id);
   return f.mailbox_id;
 }
@@ -481,7 +481,7 @@ mail.patch('/mailboxes/:id/settings', async (c) => {
       `SELECT address FROM forward_destinations WHERE address IN (${placeholders(input.forwardTo.length)})`,
       ...input.forwardTo.map((a) => a.toLowerCase()),
     );
-    if (known.length !== input.forwardTo.length) throw badRequest('Forwarding addresses must be added and verified by an admin first (Admin > Settings > Forwarding).');
+    if (known.length !== input.forwardTo.length) throw badRequest('Os endereços de encaminhamento precisam ser adicionados e verificados antes por um administrador (Administração > Configurações > Encaminhamento).');
   }
   await updateMailbox(c.env.DB, mailboxId, { ...input, forwardTo: input.forwardTo?.map((a) => a.toLowerCase()) });
   await run(c.env.DB, 'UPDATE mailboxes SET state = state + 1 WHERE id = ?', mailboxId);
@@ -492,9 +492,9 @@ mail.post('/blocked', async (c) => {
   const user = currentUser(c);
   const input = await body(c, blockSchema);
   if (input.mailboxId) await assertMailbox(c.env.DB, user, input.mailboxId);
-  else if (user.role === 'member') throw forbidden('Only admins can block senders for every mailbox.');
+  else if (user.role === 'member') throw forbidden('Só administradores podem bloquear remetentes em todas as caixas.');
   const pattern = input.pattern.toLowerCase();
-  if (!/^[^\s@]*@[^\s@]+\.[^\s@]+$/.test(pattern)) throw badRequest('Enter an address or @domain.');
+  if (!/^[^\s@]*@[^\s@]+\.[^\s@]+$/.test(pattern)) throw badRequest('Informe um endereço ou @domínio.');
   await run(c.env.DB, 'INSERT INTO blocked_senders (id, mailbox_id, pattern, created_at) VALUES (?, ?, ?, ?)', newId(), input.mailboxId ?? null, pattern, Date.now());
   return c.json({ ok: true });
 });
@@ -505,8 +505,8 @@ mail.post('/mailboxes/:id/import', async (c) => {
   const mailboxId = intParam(c, 'id');
   await assertMailbox(c.env.DB, user, mailboxId);
   const bytes = new Uint8Array(await c.req.arrayBuffer());
-  if (!bytes.byteLength) throw badRequest('Empty file.');
-  if (bytes.byteLength > 25 * 1024 * 1024) throw badRequest('Files over 25 MB cannot be imported.');
+  if (!bytes.byteLength) throw badRequest('Arquivo vazio.');
+  if (bytes.byteLength > 25 * 1024 * 1024) throw badRequest('Arquivos acima de 25 MB não podem ser importados.');
   const box = await getMailbox(c.env.DB, mailboxId);
   const settings = await loadSettings(c.env.DB);
   const r = await ingest({ env: c.env, settings }, bytes, {

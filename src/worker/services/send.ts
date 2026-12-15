@@ -67,7 +67,7 @@ function cleanList(list: Address[]): Address[] {
   for (const a of list) {
     const address = normalizeAddress(a.address ?? '');
     if (!address || seen.has(address)) continue;
-    if (!isValidAddress(address)) throw badRequest(`${a.address} is not a valid email address.`);
+    if (!isValidAddress(address)) throw badRequest(`${a.address} não é um endereço de e-mail válido.`);
     seen.add(address);
     out.push({ name: singleLine(a.name ?? '').trim().slice(0, 200), address });
   }
@@ -81,7 +81,7 @@ async function fromAddressFor(db: D1Database, mailboxId: number, from: string): 
     normalizeAddress(from),
     mailboxId,
   );
-  if (!row) throw badRequest(`${from} is not an address of this mailbox.`, 'bad_from');
+  if (!row) throw badRequest(`${from} não é um endereço desta caixa.`, 'bad_from');
   return { address: row.address, displayName: row.display_name || row.mailbox_name };
 }
 
@@ -102,15 +102,15 @@ export async function saveDraft(env: Env, user: SessionUser, input: ComposeInput
   const text = input.text ?? htmlToText(html);
   const now = Date.now();
   const body = fitBody({ subject, fromText: `${from.displayName} ${from.address}`, toText: [...to, ...cc].map((a) => `${a.name} ${a.address}`).join(', '), text, html, headers: [] });
-  if (body.truncated) throw badRequest('This message is too long to save.');
+  if (body.truncated) throw badRequest('Esta mensagem é longa demais para salvar.');
   const stmts: D1PreparedStatement[] = [];
   let id = draftId;
   let threadId: number;
 
   if (id) {
     const existing = await first<{ thread_id: number; status: string; mailbox_id: number }>(db, 'SELECT thread_id, status, mailbox_id FROM messages WHERE id = ?', id);
-    if (!existing || existing.mailbox_id !== input.mailboxId) throw notFound('Draft not found.');
-    if (existing.status !== 'draft') throw badRequest('This message has already been sent.');
+    if (!existing || existing.mailbox_id !== input.mailboxId) throw notFound('Rascunho não encontrado.');
+    if (existing.status !== 'draft') throw badRequest('Esta mensagem já foi enviada.');
     threadId = existing.thread_id;
     stmts.push(
       db
@@ -132,7 +132,7 @@ export async function saveDraft(env: Env, user: SessionUser, input: ComposeInput
         'SELECT thread_id, mailbox_id, message_id, refs FROM messages WHERE id = ?',
         input.replyToMessageId,
       );
-      if (!parent || parent.mailbox_id !== input.mailboxId) throw notFound('The message you are replying to was not found.');
+      if (!parent || parent.mailbox_id !== input.mailboxId) throw notFound('A mensagem que você está respondendo não foi encontrada.');
       threadId = parent.thread_id;
       inReplyTo = parent.message_id;
       refs = buildReferences((parent.refs ?? '').split(' ').filter(Boolean), parent.message_id, ownId);
@@ -227,9 +227,9 @@ export async function saveDraft(env: Env, user: SessionUser, input: ComposeInput
 export async function deleteDraft(env: Env, user: SessionUser, id: number): Promise<void> {
   const db = env.DB;
   const m = await first<{ thread_id: number; mailbox_id: number; status: string }>(db, 'SELECT thread_id, mailbox_id, status FROM messages WHERE id = ?', id);
-  if (!m || m.status !== 'draft') throw notFound('Draft not found.');
+  if (!m || m.status !== 'draft') throw notFound('Rascunho não encontrado.');
   const access = await first(db, 'SELECT 1 FROM mailbox_members WHERE mailbox_id = ? AND user_id = ?', m.mailbox_id, user.id);
-  if (!access) throw notFound('Draft not found.');
+  if (!access) throw notFound('Rascunho não encontrado.');
   const uploads = await all<{ upload_key: string }>(db, "SELECT upload_key FROM attachments WHERE message_id = ? AND upload_key LIKE 'uploads/%'", id);
   await db.batch([
     db.prepare('DELETE FROM messages WHERE id = ?').bind(id),
@@ -248,12 +248,12 @@ export async function deleteDraft(env: Env, user: SessionUser, id: number): Prom
 export async function sendDraft(env: Env, user: SessionUser, id: number, sendAt?: number | null): Promise<{ status: string; error?: string }> {
   const db = env.DB;
   const m = await first<MessageRow>(db, 'SELECT * FROM messages WHERE id = ?', id);
-  if (!m || m.status !== 'draft') throw notFound('Draft not found.');
+  if (!m || m.status !== 'draft') throw notFound('Rascunho não encontrado.');
   const access = await first<{ can_send: number }>(db, 'SELECT can_send FROM mailbox_members WHERE mailbox_id = ? AND user_id = ?', m.mailbox_id, user.id);
-  if (!access) throw notFound('Draft not found.');
-  if (!access.can_send) throw new HttpError(403, 'forbidden', 'You can read this mailbox but not send from it.');
+  if (!access) throw notFound('Rascunho não encontrado.');
+  if (!access.can_send) throw new HttpError(403, 'forbidden', 'Você pode ler esta caixa, mas não enviar por ela.');
   const recipients = [...parseJson<Address[]>(m.to_addrs, []), ...parseJson<Address[]>(m.cc_addrs, []), ...parseJson<Address[]>(m.bcc_addrs, [])];
-  if (!recipients.length) throw badRequest('Add at least one recipient.');
+  if (!recipients.length) throw badRequest('Adicione pelo menos um destinatário.');
   if (sendAt && sendAt > Date.now() + MINUTE) {
     await db.batch([
       db.prepare("UPDATE messages SET status = 'scheduled', send_at = ?, sent_by = ? WHERE id = ?").bind(sendAt, user.id, id),
@@ -269,11 +269,11 @@ export async function sendDraft(env: Env, user: SessionUser, id: number, sendAt?
 export async function cancelScheduled(env: Env, user: SessionUser, id: number): Promise<void> {
   const db = env.DB;
   const m = await first<{ thread_id: number; mailbox_id: number }>(db, "SELECT thread_id, mailbox_id FROM messages WHERE id = ? AND status = 'scheduled'", id);
-  if (!m) throw notFound('Scheduled message not found.');
+  if (!m) throw notFound('Mensagem agendada não encontrada.');
   const access = await first(db, 'SELECT 1 FROM mailbox_members WHERE mailbox_id = ? AND user_id = ?', m.mailbox_id, user.id);
-  if (!access) throw notFound('Scheduled message not found.');
+  if (!access) throw notFound('Mensagem agendada não encontrada.');
   const r = await run(db, "UPDATE messages SET status = 'draft', send_at = NULL WHERE id = ? AND status = 'scheduled'", id);
-  if (!r.meta.changes) throw notFound('Scheduled message not found.');
+  if (!r.meta.changes) throw notFound('Mensagem agendada não encontrada.');
   await db.batch([
     db.prepare('UPDATE threads SET draft_count = draft_count + 1, message_count = MAX(message_count - 1, 0), updated_at = ? WHERE id = ?').bind(Date.now(), m.thread_id),
     bumpState(db, m.mailbox_id),
@@ -283,17 +283,17 @@ export async function cancelScheduled(env: Env, user: SessionUser, id: number): 
 export async function retryMessage(env: Env, user: SessionUser | null, id: number): Promise<{ status: string; error?: string }> {
   const db = env.DB;
   const m = await first<{ mailbox_id: number; status: string }>(db, 'SELECT mailbox_id, status FROM messages WHERE id = ?', id);
-  if (!m || m.status !== 'failed') throw notFound('Failed message not found.');
+  if (!m || m.status !== 'failed') throw notFound('Mensagem com falha não encontrada.');
   if (user) {
     const access = await first<{ can_send: number }>(db, 'SELECT can_send FROM mailbox_members WHERE mailbox_id = ? AND user_id = ?', m.mailbox_id, user.id);
-    if (!access?.can_send && user.role === 'member') throw notFound('Failed message not found.');
+    if (!access?.can_send && user.role === 'member') throw notFound('Mensagem com falha não encontrada.');
   }
   return deliver(env, await loadSettings(db), id);
 }
 
 export async function providerCandidates(db: D1Database, fromDomain: string): Promise<ProviderRow[]> {
   const domain = await first<{ id: number; provider_id: number | null }>(db, 'SELECT id, provider_id FROM domains WHERE name = ?', fromDomain);
-  if (!domain) throw new HttpError(409, 'unknown_domain', `${fromDomain} is not a connected domain.`);
+  if (!domain) throw new HttpError(409, 'unknown_domain', `${fromDomain} não é um domínio conectado.`);
   const rows = await all<ProviderRow & { pd_status: string | null }>(
     db,
     `SELECT p.*, pd.status AS pd_status FROM providers p LEFT JOIN provider_domains pd ON pd.provider_id = p.id AND pd.domain_id = ?
@@ -301,11 +301,11 @@ export async function providerCandidates(db: D1Database, fromDomain: string): Pr
     domain.id,
     domain.provider_id ?? -1,
   );
-  if (!rows.length) throw new HttpError(409, 'no_provider', 'Connect a sending provider first (Admin > Integrations).');
+  if (!rows.length) throw new HttpError(409, 'no_provider', 'Conecte antes um provedor de envio (Administração > Integrações).');
   // Providers without a domain API (SMTP, Cloudflare) have nothing to verify here; the rest need
   // the domain verified with them.
   const usable = rows.filter((p) => !PROVIDER_INFO[p.type].hasDomainApi || p.pd_status === 'verified');
-  if (!usable.length) throw new HttpError(409, 'domain_not_verified', `${fromDomain} is not verified with a sending provider yet (Admin > Domains).`);
+  if (!usable.length) throw new HttpError(409, 'domain_not_verified', `${fromDomain} ainda não foi verificado em um provedor de envio (Administração > Domínios).`);
   return domain.provider_id ? usable.filter((p) => p.id === domain.provider_id).concat(usable.filter((p) => p.id !== domain.provider_id)) : usable;
 }
 
@@ -327,7 +327,7 @@ async function loadAttachments(env: Env, settings: AppSettings, messageId: numbe
       const range = await (await storeFor(env, settings, r.raw_store))?.getRange(r.raw_key, r.byte_offset, r.byte_length);
       content = range ? decodeAttachment(range, r.encoding) : null;
     }
-    if (!content) throw new HttpError(409, 'attachment_missing', `The attachment ${r.filename} is no longer available.`);
+    if (!content) throw new HttpError(409, 'attachment_missing', `O anexo ${r.filename} não está mais disponível.`);
     out.push({ id: r.id, att: { filename: r.filename || 'attachment', contentType: r.content_type, content, contentId: r.content_id ?? undefined, inline: !!r.inline } });
   }
   return out;
@@ -350,7 +350,7 @@ export async function attachmentBytes(env: Env, settings: AppSettings, attachmen
 export async function deliver(env: Env, settings: AppSettings, id: number): Promise<{ status: string; error?: string }> {
   const db = env.DB;
   const before = await first<MessageRow>(db, 'SELECT * FROM messages WHERE id = ?', id);
-  if (!before) throw notFound('Message not found.');
+  if (!before) throw notFound('Mensagem não encontrada.');
   // Claim the message so a user click and the cron can't both send it.
   const claim = await run(db, "UPDATE messages SET status = 'sending' WHERE id = ? AND status IN ('draft', 'scheduled', 'failed')", id);
   if (!claim.meta.changes) return { status: before.status };

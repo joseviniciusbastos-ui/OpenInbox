@@ -411,7 +411,7 @@ function MailApp() {
       >
         <MailSidebar mailboxes={mailboxes} current={mailboxParam} view={view} onCompose={() => { setDrawer(false); openCompose(); }} onNavigate={() => setDrawer(false)} onClose={() => setDrawer(false)} />
       </aside>
-      <section className={cn('relative min-h-0 w-full flex-col border-border md:flex md:w-[380px] md:shrink-0 md:border-r lg:w-[400px]', threadId ? 'hidden' : 'flex')}>
+      <section className={cn('sx-painel relative min-h-0 w-full flex-col border-border md:flex md:w-[380px] md:shrink-0 md:border-r lg:w-[400px]', threadId ? 'hidden' : 'flex')}>
         <ThreadList
           mailbox={mailboxParam}
           view={view}
@@ -434,7 +434,7 @@ function MailApp() {
           searchRef={searchRef}
         />
       </section>
-      <section className={cn('min-h-0 min-w-0 flex-1', threadId ? 'block' : 'hidden md:block')}>
+      <section className={cn('sx-painel min-h-0 min-w-0 flex-1', threadId ? 'block' : 'hidden md:block')}>
         {threadId ? (
           <ThreadView
             key={threadId}

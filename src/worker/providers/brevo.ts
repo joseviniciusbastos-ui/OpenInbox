@@ -101,7 +101,7 @@ export class BrevoAdapter implements ProviderAdapter {
   }
 
   private toSetup(domain: string, d: BrevoDomain | null): DomainSetup {
-    if (!d) return { externalId: null, status: 'pending', records: [], message: 'Brevo did not return the domain.' };
+    if (!d) return { externalId: null, status: 'pending', records: [], message: 'A Brevo não devolveu o domínio.' };
     return {
       externalId: d.id ? String(d.id) : domain,
       status: d.authenticated ? 'verified' : 'pending',

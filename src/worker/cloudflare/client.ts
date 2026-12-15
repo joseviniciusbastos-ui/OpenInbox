@@ -57,7 +57,7 @@ export class Cloudflare {
       // Some endpoints (custom domain DELETE) return an empty body on success.
       json = text ? (JSON.parse(text) as Envelope<T>) : ({ success: res.ok, result: null as T } as Envelope<T>);
     } catch {
-      throw new CfError(res.status, [{ code: res.status, message: `Unexpected response from Cloudflare (${res.status})` }], path);
+      throw new CfError(res.status, [{ code: res.status, message: `Resposta inesperada da Cloudflare (${res.status})` }], path);
     }
     if (!res.ok || json.success === false) throw new CfError(res.status, json.errors?.length ? json.errors : [], path);
     return json;

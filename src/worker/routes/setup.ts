@@ -17,7 +17,7 @@ import { clientIp } from '../auth/middleware';
 export const setup = new Hono<AppBindings>();
 
 setup.use('*', async (c, next) => {
-  if (await isSetupComplete(c.env.DB)) throw conflict('This instance is already set up.', 'already_setup');
+  if (await isSetupComplete(c.env.DB)) throw conflict('Esta instalação já foi configurada.', 'already_setup');
   return next();
 });
 
@@ -37,7 +37,7 @@ setup.post('/token', async (c) => {
 setup.get('/zones/:zoneId', async (c) => {
   const settings = await loadSettings(c.env.DB, true);
   const cf = await cfFromEnv(c.env, settings);
-  if (!cf) throw new HttpError(409, 'no_cf_token', 'Connect a Cloudflare token first.');
+  if (!cf) throw new HttpError(409, 'no_cf_token', 'Conecte antes um token da Cloudflare.');
   return c.json(await inspectZone(cf, c.req.param('zoneId'), settings.cfWorkerName));
 });
 
@@ -47,18 +47,18 @@ setup.post('/claim', async (c) => {
   await assertNotLimited(c.env.DB, clientIpKey('setup', ip), KEY_CHECK_PER_IP);
   const settings = await loadSettings(c.env.DB, true);
   const state = await keyState(c.env, settings);
-  if (state === 'missing') throw new HttpError(409, 'no_key', 'Connect Cloudflare first: that creates your recovery key.');
-  if (state === 'activating') throw new HttpError(409, 'key_pending', 'The recovery key is still being saved to the Worker. Try again in a few seconds.');
+  if (state === 'missing') throw new HttpError(409, 'no_key', 'Conecte antes a Cloudflare: é isso que cria a sua chave de recuperação.');
+  if (state === 'activating') throw new HttpError(409, 'key_pending', 'A chave de recuperação ainda está sendo salva no Worker. Tente de novo em alguns segundos.');
   if (!(await safeEqual(input.setupKey.trim(), c.env.ENCRYPTION_KEY ?? ''))) {
     await recordFailure(c.env.DB, clientIpKey('setup', ip), KEY_CHECK_PER_IP);
-    throw new HttpError(403, 'bad_setup_key', state === 'generated' ? 'That is not the recovery key shown during setup.' : 'That is not the ENCRYPTION_KEY of this deployment.');
+    throw new HttpError(403, 'bad_setup_key', state === 'generated' ? 'Essa não é a chave de recuperação mostrada na instalação.' : 'Essa não é a ENCRYPTION_KEY desta instalação.');
   }
-  if (!settings.cfWorkerName) throw new HttpError(409, 'worker_unknown', 'Finish the checks above first.');
+  if (!settings.cfWorkerName) throw new HttpError(409, 'worker_unknown', 'Conclua antes as verificações acima.');
   const cf = await cfFromEnv(c.env, settings);
-  if (!cf) throw new HttpError(409, 'no_cf_token', 'Connect a Cloudflare token first.');
+  if (!cf) throw new HttpError(409, 'no_cf_token', 'Conecte antes um token da Cloudflare.');
   const inspection = await inspectZone(cf, input.zoneId, settings.cfWorkerName);
   if (inspection.mxState === 'other' && !input.replaceMx) {
-    throw new HttpError(409, 'mx_conflict', `${inspection.name} already receives mail elsewhere. Confirm that OpenInbox should take over its mail.`, {
+    throw new HttpError(409, 'mx_conflict', `${inspection.name} já recebe e-mail em outro lugar. Confirme que o Sirius E-mail deve assumir o e-mail dele.`, {
       mx: inspection.mx,
     });
   }

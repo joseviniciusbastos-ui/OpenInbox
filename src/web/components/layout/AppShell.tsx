@@ -134,7 +134,7 @@ export function AppShell() {
           <MenuItem icon={<LogOut />} onClick={signOut}>
             Sair
           </MenuItem>
-          <div className="px-2 pt-1.5 pb-1 text-[11px] text-faint">OpenInbox {session?.version}</div>
+          <div className="px-2 pt-1.5 pb-1 text-[11px] text-faint">Sirius E-mail {session?.version}</div>
         </Menu>
       </header>
       <main className="min-h-0 flex-1">

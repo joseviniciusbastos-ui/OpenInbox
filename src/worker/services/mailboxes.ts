@@ -31,21 +31,21 @@ export async function domainForAddress(db: D1Database, address: string): Promise
   const at = address.lastIndexOf('@');
   const domain = address.slice(at + 1);
   const d = await first<{ id: number; name: string }>(db, 'SELECT id, name FROM domains WHERE name = ?', domain);
-  if (!d) throw badRequest(`${domain} is not a connected domain.`);
+  if (!d) throw badRequest(`${domain} não é um domínio conectado.`);
   return d;
 }
 
 export function validateNewAddress(localPart: string, domain: string): string {
   const local = localPart.trim().toLowerCase();
-  if (!VALID_LOCAL_PART.test(local)) throw badRequest('Use letters, digits, dots, dashes, underscores or plus signs, starting and ending with a letter or digit.');
+  if (!VALID_LOCAL_PART.test(local)) throw badRequest('Use letras, dígitos, pontos, hifens, sublinhados ou sinal de mais, começando e terminando com letra ou dígito. Digite só a parte antes do @.');
   const address = normalizeAddress(`${local}@${domain}`);
-  if (!isValidAddress(address)) throw badRequest(`${address} is not a valid address.`);
+  if (!isValidAddress(address)) throw badRequest(`${address} não é um endereço válido.`);
   return address;
 }
 
 export async function assertAddressFree(db: D1Database, address: string): Promise<void> {
   const taken = await first(db, 'SELECT id FROM addresses WHERE address = ?', address);
-  if (taken) throw conflict(`${address} is already in use.`);
+  if (taken) throw conflict(`${address} já está em uso.`);
 }
 
 // Statements that create a mailbox with its primary address; run them in one batch.
@@ -76,7 +76,7 @@ export function memberStatement(db: D1Database, mailboxId: number, userId: numbe
 
 export async function getMailbox(db: D1Database, id: number): Promise<MailboxRow> {
   const m = await first<MailboxRow>(db, 'SELECT * FROM mailboxes WHERE id = ?', id);
-  if (!m) throw notFound('Mailbox not found.');
+  if (!m) throw notFound('Caixa não encontrada.');
   return m;
 }
 
@@ -133,7 +133,7 @@ export async function createMailbox(
   input: { localPart: string; domainId: number; displayName: string; kind: 'personal' | 'shared'; members: { userId: number; canSend: boolean }[] },
 ): Promise<number> {
   const domain = await first<{ id: number; name: string }>(db, 'SELECT id, name FROM domains WHERE id = ?', input.domainId);
-  if (!domain) throw notFound('Domain not found.');
+  if (!domain) throw notFound('Domínio não encontrado.');
   const address = validateNewAddress(input.localPart, domain.name);
   await assertAddressFree(db, address);
   const { mailboxId, statements } = mailboxStatements(db, { domainId: domain.id, address, displayName: input.displayName.trim(), kind: input.kind });
@@ -145,7 +145,7 @@ export async function createMailbox(
 export async function addAlias(db: D1Database, mailboxId: number, localPart: string, domainId: number): Promise<string> {
   await getMailbox(db, mailboxId);
   const domain = await first<{ id: number; name: string }>(db, 'SELECT id, name FROM domains WHERE id = ?', domainId);
-  if (!domain) throw notFound('Domain not found.');
+  if (!domain) throw notFound('Domínio não encontrado.');
   const address = validateNewAddress(localPart, domain.name);
   await assertAddressFree(db, address);
   await run(
@@ -162,7 +162,7 @@ export async function addAlias(db: D1Database, mailboxId: number, localPart: str
 
 export async function removeAlias(db: D1Database, mailboxId: number, aliasId: number): Promise<void> {
   const r = await run(db, 'DELETE FROM addresses WHERE id = ? AND mailbox_id = ? AND is_primary = 0', aliasId, mailboxId);
-  if (!r.meta.changes) throw notFound('Alias not found.');
+  if (!r.meta.changes) throw notFound('Alias não encontrado.');
 }
 
 export async function setMembers(db: D1Database, mailboxId: number, members: { userId: number; canSend: boolean }[]): Promise<void> {

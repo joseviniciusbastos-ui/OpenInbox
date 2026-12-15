@@ -23,7 +23,7 @@ export function App() {
   if (!session) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
-        <p className="text-sm text-muted">O OpenInbox não conseguiu acessar a API: {errorText(error)}</p>
+        <p className="text-sm text-muted">O Sirius E-mail não conseguiu acessar o servidor: {errorText(error)}</p>
         <Button onClick={() => refetch()}>Tentar de novo</Button>
       </div>
     );

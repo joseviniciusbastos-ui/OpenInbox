@@ -29,9 +29,9 @@ account.post('/password', async (c) => {
   const row = await first<UserRow>(c.env.DB, 'SELECT * FROM users WHERE id = ?', user.id);
   if (!row) throw notFound();
   if (!row.must_change_password && !(await verifyPassword(current, row.password_hash))) {
-    throw new HttpError(400, 'wrong_password', 'Your current password is not correct.');
+    throw new HttpError(400, 'wrong_password', 'A sua senha atual não está correta.');
   }
-  if (await verifyPassword(next, row.password_hash)) throw badRequest('Choose a password different from the current one.');
+  if (await verifyPassword(next, row.password_hash)) throw badRequest('Escolha uma senha diferente da atual.');
   await changePassword(c.env.DB, user.id, next, c.get('session')?.id);
   await audit(c.env.DB, { userId: user.id, action: 'account.password_changed', ip: clientIp(c) });
   return c.json({ ok: true });
@@ -49,10 +49,10 @@ account.post('/2fa/enable', async (c) => {
   const user = currentUser(c);
   const { code } = await body(c, totpSchema);
   const row = await first<UserRow>(c.env.DB, 'SELECT * FROM users WHERE id = ?', user.id);
-  if (!row?.totp_secret) throw badRequest('Start two-factor setup first.');
-  if (row.totp_enabled) throw badRequest('Two-factor authentication is already on.');
+  if (!row?.totp_secret) throw badRequest('Comece antes a configuração da verificação em duas etapas.');
+  if (row.totp_enabled) throw badRequest('A verificação em duas etapas já está ligada.');
   const step = await matchTotpStep(await decrypt(c.env, row.totp_secret), code);
-  if (step === null) throw new HttpError(400, 'invalid_code', 'That code is not valid.');
+  if (step === null) throw new HttpError(400, 'invalid_code', 'Esse código não é válido.');
   const codes = newRecoveryCodes();
   const hashes = await Promise.all(codes.map(hashRecoveryCode));
   // The setup code counts as used, and a step left from an earlier secret no longer applies.
@@ -65,7 +65,7 @@ account.post('/2fa/disable', async (c) => {
   const user = currentUser(c);
   const { current } = await body(c, passwordChangeSchema.pick({ current: true }));
   const row = await first<UserRow>(c.env.DB, 'SELECT * FROM users WHERE id = ?', user.id);
-  if (!row || !(await verifyPassword(current, row.password_hash))) throw new HttpError(400, 'wrong_password', 'Your password is not correct.');
+  if (!row || !(await verifyPassword(current, row.password_hash))) throw new HttpError(400, 'wrong_password', 'A sua senha não está correta.');
   await run(c.env.DB, 'UPDATE users SET totp_enabled = 0, totp_secret = NULL, recovery_codes = NULL WHERE id = ?', user.id);
   await audit(c.env.DB, { userId: user.id, action: 'account.2fa_disabled', ip: clientIp(c) });
   return c.json({ ok: true });
@@ -86,7 +86,7 @@ account.get('/sessions', async (c) => {
 account.delete('/sessions/:id', async (c) => {
   const user = currentUser(c);
   const prefix = c.req.param('id');
-  if (!/^[0-9a-f]{16}$/.test(prefix)) throw badRequest('Invalid session.');
+  if (!/^[0-9a-f]{16}$/.test(prefix)) throw badRequest('Sessão inválida.');
   await run(c.env.DB, 'DELETE FROM sessions WHERE user_id = ? AND substr(id, 1, 16) = ?', user.id, prefix);
   return c.json({ ok: true });
 });

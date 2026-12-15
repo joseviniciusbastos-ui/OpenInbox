@@ -59,16 +59,16 @@ export async function getSenderLogo(env: Env, settings: AppSettings, base: strin
 // uploaded file. The server fetches it because most sites don't let a browser read them from
 // another origin. It is stored, not linked, so a change at that address can't break the logo.
 export async function fetchLogo(url: string): Promise<string> {
-  if (!url.startsWith('https://')) throw badRequest('Use an https:// address.', 'invalid_logo');
+  if (!url.startsWith('https://')) throw badRequest('Use um endereço https://.', 'invalid_logo');
   let res: Response;
   try {
     res = await fetch(url, { headers: { accept: 'image/svg+xml' }, signal: AbortSignal.timeout(8000) });
   } catch (e) {
-    throw badRequest(`The logo could not be loaded: ${errorMessage(e)}`, 'logo_unreachable');
+    throw badRequest(`Não foi possível carregar a logo: ${errorMessage(e)}`, 'logo_unreachable');
   }
-  if (!res.ok) throw badRequest(`The logo could not be loaded (HTTP ${res.status}).`, 'logo_unreachable');
+  if (!res.ok) throw badRequest(`Não foi possível carregar a logo (HTTP ${res.status}).`, 'logo_unreachable');
   const svg = await readLimited(res, BIMI_MAX_SVG);
-  if (svg === null) throw badRequest('The logo is larger than 32 KB, the size mail apps accept.', 'invalid_logo');
+  if (svg === null) throw badRequest('A logo tem mais de 32 KB, o limite que os aplicativos de e-mail aceitam.', 'invalid_logo');
   const problem = checkBimiSvg(svg);
   if (problem) throw badRequest(problem, 'invalid_logo');
   return svg;
@@ -79,7 +79,7 @@ export async function setSenderLogo(env: Env, settings: AppSettings, base: strin
   const d = await getDomain(env.DB, domainId);
   const stored = await first<LogoRow>(env.DB, 'SELECT svg, certificate, updated_at FROM sender_logos WHERE domain_id = ?', d.id);
   const svg = input.svg ?? stored?.svg;
-  if (!svg) throw badRequest('Choose an SVG logo.', 'invalid_logo');
+  if (!svg) throw badRequest('Escolha uma logo em SVG.', 'invalid_logo');
   const certificate = input.certificate === undefined ? (stored?.certificate ?? null) : input.certificate?.trim() || null;
   const problem = checkBimiSvg(svg) ?? (certificate ? checkCertificate(certificate) : null);
   if (problem) throw badRequest(problem, 'invalid_logo');
@@ -95,7 +95,7 @@ export async function setSenderLogo(env: Env, settings: AppSettings, base: strin
   );
   const { url, certificateUrl } = urls(base, d.name, row);
   const [result] = await applyRecords(cf, d.zone_id, d.name, [{ type: 'TXT', name: 'default._bimi', content: bimiRecord(url, certificateUrl), purpose: 'bimi' }]);
-  if (!result?.ok) throw new HttpError(502, 'dns_failed', `The logo is saved, but the default._bimi record could not be written: ${result?.message ?? 'unknown error'}`);
+  if (!result?.ok) throw new HttpError(502, 'dns_failed', `A logo foi salva, mas o registro default._bimi não pôde ser gravado: ${result?.message ?? 'erro desconhecido'}`);
   return getSenderLogo(env, settings, base, d.id);
 }
 
@@ -107,12 +107,12 @@ export async function enforceDmarc(env: Env, settings: AppSettings, domainId: nu
   const name = `_dmarc.${d.name}`;
   const records = await cf.get<{ id: string; content: string }[]>(`/zones/${d.zone_id}/dns_records?type=TXT&name=${encodeURIComponent(name)}`);
   const dmarc = records.filter((r) => /^v=DMARC1/i.test(unquoteTxt(r.content)));
-  if (dmarc.length > 1) throw badRequest(`${name} has ${dmarc.length} DMARC records, so receivers ignore them all. Keep one in Cloudflare DNS, then try again.`, 'dmarc_duplicate');
+  if (dmarc.length > 1) throw badRequest(`${name} tem ${dmarc.length} registros DMARC e, por isso, os receptores ignoram todos. Deixe só um no DNS da Cloudflare e tente de novo.`, 'dmarc_duplicate');
   const content = enforcedDmarc(dmarc[0] ? unquoteTxt(dmarc[0].content) : null);
   const spec = { type: 'TXT' as const, name: '_dmarc', content, purpose: 'dmarc' as const };
   const action: DnsAction = dmarc[0] ? { op: 'update', spec, name, type: 'TXT', content, recordId: dmarc[0].id } : { op: 'create', spec, name, type: 'TXT', content };
   const [result] = await applyActions(cf, d.zone_id, [action]);
-  if (!result?.ok) throw new HttpError(502, 'dns_failed', `The DMARC record could not be written: ${result?.message ?? 'unknown error'}`);
+  if (!result?.ok) throw new HttpError(502, 'dns_failed', `O registro DMARC não pôde ser gravado: ${result?.message ?? 'erro desconhecido'}`);
   return { record: content, enforced: true, fix: null };
 }
 

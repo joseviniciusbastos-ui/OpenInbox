@@ -25,6 +25,49 @@ function setAttr(name: string, value: string | undefined): void {
   else root.removeAttribute(name);
 }
 
+const KEY_PROPRIA = 'sirius.fundo-propria';
+
+// Endereço da imagem de fundo escolhida; 'propria' é a foto que a pessoa enviou (guardada só neste navegador, nunca vai ao servidor).
+export function imagemUrl(id: string | undefined): string | null {
+  if (!id) return null;
+  if (id === 'propria') {
+    const d = storageGet<string>(KEY_PROPRIA, '');
+    return /^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(d) ? d : null;
+  }
+  return `/fundos/${id}.svg`;
+}
+
+export function temImagemPropria(): boolean {
+  return imagemUrl('propria') !== null;
+}
+
+// Reduz a foto (lado maior de 1920 px, JPEG) para caber no armazenamento do navegador, e a guarda.
+export async function guardarImagemPropria(file: File): Promise<void> {
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error('Escolha uma imagem JPG, PNG ou WebP.');
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, 1920 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k);
+  c.height = Math.round(bmp.height * k);
+  c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
+  let q = 0.82;
+  let data = c.toDataURL('image/jpeg', q);
+  while (data.length > 1_400_000 && q > 0.4) {
+    q -= 0.12;
+    data = c.toDataURL('image/jpeg', q);
+  }
+  if (data.length > 2_000_000) throw new Error('A imagem é grande demais. Escolha outra.');
+  storageSet(KEY_PROPRIA, data);
+}
+
+export function apagarImagemPropria(): void {
+  try {
+    localStorage.removeItem(KEY_PROPRIA);
+  } catch {
+    /* sem armazenamento: nada a apagar */
+  }
+}
+
 export function applyAparencia(a: SiriusAparencia): void {
   const root = document.documentElement;
   const custom = a.corp && HEX.test(a.corp);
@@ -39,6 +82,10 @@ export function applyAparencia(a: SiriusAparencia): void {
     root.style.removeProperty('--accent-soft');
   }
   setAttr('data-fundo', a.fundo);
+  const img = imagemUrl(a.imagem);
+  setAttr('data-imagem', img ? a.imagem : undefined);
+  if (img) root.style.setProperty('--fundo-img', `url("${img}")`);
+  else root.style.removeProperty('--fundo-img');
   setAttr('data-texto', a.texto);
   setAttr('data-fonte', a.fonte);
   setAttr('data-contraste', a.contraste);
@@ -55,6 +102,7 @@ export function saveAparencia(a: SiriusAparencia): void {
   if (a.cor) plain.cor = a.cor;
   if (a.corp) plain.corp = a.corp;
   if (a.fundo) plain.fundo = a.fundo;
+  if (a.imagem) plain.imagem = a.imagem;
   if (a.texto) plain.texto = a.texto;
   if (a.fonte) plain.fonte = a.fonte;
   if (a.contraste) plain.contraste = a.contraste;

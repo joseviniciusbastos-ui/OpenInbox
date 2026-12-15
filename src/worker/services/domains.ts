@@ -61,19 +61,19 @@ const CF_MX = /\.mx\.cloudflare\.net\.?$/i;
 
 export async function getDomain(db: D1Database, id: number): Promise<DomainRow> {
   const d = await first<DomainRow>(db, 'SELECT * FROM domains WHERE id = ?', id);
-  if (!d) throw notFound('Domain not found.');
+  if (!d) throw notFound('Domínio não encontrado.');
   return d;
 }
 
 export async function requireCf(env: Env, settings: AppSettings): Promise<Cloudflare> {
   const cf = await cfFromEnv(env, settings);
-  if (!cf) throw new HttpError(409, 'no_cf_token', 'Connect a Cloudflare API token first (Integrations > Cloudflare).');
+  if (!cf) throw new HttpError(409, 'no_cf_token', 'Conecte antes um token de API da Cloudflare (Integrações > Cloudflare).');
   return cf;
 }
 
 export function requireWorker(settings: AppSettings): { accountId: string; workerName: string } {
   if (!settings.cfAccountId || !settings.cfWorkerName) {
-    throw new HttpError(409, 'worker_unknown', 'OpenInbox has not identified its Worker yet. Open the setup page from the workers.dev address.');
+    throw new HttpError(409, 'worker_unknown', 'O Sirius E-mail ainda não identificou o próprio Worker. Abra a página de instalação pelo endereço workers.dev.');
   }
   return { accountId: settings.cfAccountId, workerName: settings.cfWorkerName };
 }
@@ -392,10 +392,10 @@ export async function attachAppDomain(env: Env, settings: AppSettings, domainId:
   const cf = await requireCf(env, settings);
   const { accountId, workerName } = requireWorker(settings);
   const d = await getDomain(env.DB, domainId);
-  if (!/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/i.test(sub)) throw badRequest('Use letters, digits and dashes for the subdomain.');
+  if (!/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/i.test(sub)) throw badRequest('Use letras, dígitos e hifens no subdomínio.');
   const hostname = `${sub.toLowerCase()}.${d.name}`;
   const existing = await cf.paginate<CfDnsRecord>(`/zones/${d.zone_id}/dns_records?name=${encodeURIComponent(hostname)}`, 50, 1);
-  if (existing.length) throw conflict(`${hostname} already has DNS records. Pick another subdomain or remove them first.`);
+  if (existing.length) throw conflict(`${hostname} já tem registros DNS. Escolha outro subdomínio ou remova os registros antes.`);
   await attachCustomDomain(cf, accountId, d.zone_id, hostname, workerName);
   await run(env.DB, 'UPDATE domains SET app_hostname = ? WHERE id = ?', hostname, d.id);
   return hostname;
@@ -404,7 +404,7 @@ export async function attachAppDomain(env: Env, settings: AppSettings, domainId:
 export async function deleteDomain(env: Env, settings: AppSettings, domainId: number): Promise<void> {
   const d = await getDomain(env.DB, domainId);
   const used = await first<{ n: number }>(env.DB, 'SELECT COUNT(*) AS n FROM mailboxes WHERE domain_id = ?', d.id);
-  if (used && used.n > 0) throw conflict('Delete or move the mailboxes on this domain first.');
+  if (used && used.n > 0) throw conflict('Apague ou mova antes as caixas deste domínio.');
   const cf = await cfFromEnv(env, settings);
   if (cf && settings.cfWorkerName) {
     try {

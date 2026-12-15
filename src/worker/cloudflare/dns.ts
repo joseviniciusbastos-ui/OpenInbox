@@ -79,7 +79,7 @@ export function planRecords(domain: string, existing: CfDnsRecord[], desired: Dn
       }
       const cname = atName.find((r) => r.type === 'CNAME');
       if (cname) {
-        actions.push({ op: 'conflict', spec, name, message: `${name} is a CNAME, so it can't also hold a TXT record.` });
+        actions.push({ op: 'conflict', spec, name, message: `${name} é um CNAME e não pode ter também um registro TXT.` });
         continue;
       }
       // A DKIM key or BIMI record at the same name is replaced; anything else gets an extra TXT
@@ -103,7 +103,7 @@ export function planRecords(domain: string, existing: CfDnsRecord[], desired: Dn
             : { op: 'update', spec, name, type: 'CNAME', content: spec.content, recordId: cname.id },
         );
       } else if (atName.length) {
-        actions.push({ op: 'conflict', spec, name, message: `${name} already has ${atName.map((r) => r.type).join(', ')} records, so it can't be a CNAME.` });
+        actions.push({ op: 'conflict', spec, name, message: `${name} já tem registros ${atName.map((r) => r.type).join(', ')} e não pode ser um CNAME.` });
       } else {
         actions.push({ op: 'create', spec, name, type: 'CNAME', content: spec.content });
       }
@@ -119,7 +119,7 @@ export function planRecords(domain: string, existing: CfDnsRecord[], desired: Dn
           : { op: 'update', spec, name, type: 'MX', content: spec.content, priority: spec.priority, recordId: mx.id },
       );
     } else if (atName.some((r) => r.type === 'CNAME')) {
-      actions.push({ op: 'conflict', spec, name, message: `${name} is a CNAME, so it can't hold MX records.` });
+      actions.push({ op: 'conflict', spec, name, message: `${name} é um CNAME e não pode ter registros MX.` });
     } else {
       actions.push({ op: 'create', spec, name, type: 'MX', content: spec.content, priority: spec.priority ?? 10 });
     }
