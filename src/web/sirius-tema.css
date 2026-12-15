@@ -80,7 +80,10 @@ html.dark[data-imagem] { --bg: color-mix(in srgb, #10161f 68%, transparent); }
 html[data-imagem] body { background: var(--fundo-img) center / cover fixed no-repeat, #f6f3ec; }
 html.dark[data-imagem] body { background: var(--fundo-img) center / cover fixed no-repeat, #10161f; }
 html[data-imagem] .bg-bg { -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
-html[data-imagem] .sx-painel { background: color-mix(in srgb, var(--surface) 70%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+/* Sem desfoque nos painéis: o desfoque cria uma camada própria que passava por cima dos menus que abrem do cabeçalho (menu do perfil ficava apagado). */
+html[data-imagem] .sx-painel { background: color-mix(in srgb, var(--surface) 70%, transparent); }
+/* O cabeçalho tem desfoque (camada própria); fica acima do conteúdo para os menus dele aparecerem inteiros. */
+html[data-imagem] header.bg-bg { position: relative; z-index: 40; }
 /* Corpo das páginas de administração e configurações: quase transparente, a imagem aparece em volta dos cartões (que seguem sólidos para ler bem). */
 html[data-imagem] .sx-fundo { background: color-mix(in srgb, var(--bg) 18%, transparent); }
 html[data-contraste='alto'][data-imagem] { --bg: #ffffff; }
