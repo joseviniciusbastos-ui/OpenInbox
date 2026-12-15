@@ -3,6 +3,12 @@
 Regra: número novo a cada publicação. Mudança que acrescenta recurso sobe o do meio (1.1.0 → 1.2.0); correção sobe o último (1.1.0 → 1.1.1).
 A versão aparece no rodapé da barra lateral do e-mail e na tela de Administração. Ao publicar, atualize `package.json` e este arquivo.
 
+## 1.3.0 — 15/12/2026
+- Imagem na assinatura: escolher o arquivo (PNG, JPG ou WebP), posição acima ou abaixo do texto, largura e texto alternativo. O e-mail reduz a imagem sozinho (até 600 px e uns 200 KB).
+- A imagem fica no banco do próprio e-mail e é servida num link público com código aleatório; entra sozinha nas mensagens novas e nas respostas.
+- Simulação de como a mensagem chega a quem recebe, com a opção "imagens bloqueadas".
+- Migração D1 0011 (tabela `signature_images`), aplicada sozinha no deploy.
+
 ## 1.2.0 — 15/12/2026
 - Aparência com botões Salvar, Descartar e Restaurar o padrão: as escolhas são uma prévia até salvar.
 - A cor de destaque agora tinge a interface toda (fundo, cartões, bordas), nos modos claro e noturno.

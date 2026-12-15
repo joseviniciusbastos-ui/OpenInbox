@@ -83,6 +83,18 @@ export const updateMailboxSchema = z.object({
   forwardTo: z.array(z.string().trim().max(254)).max(5).optional(),
 });
 
+export const signatureImageSchema = z.object({
+  data: z.string().max(300_000).regex(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/, 'A imagem precisa ser PNG, JPG ou WebP.'),
+  position: z.enum(['above', 'below']).default('below'),
+  width: z.number().int().min(60).max(600).default(300),
+  alt: z.string().trim().max(160).default(''),
+});
+export const signatureImagePatchSchema = z.object({
+  position: z.enum(['above', 'below']).optional(),
+  width: z.number().int().min(60).max(600).optional(),
+  alt: z.string().trim().max(160).optional(),
+});
+
 export const aliasSchema = z.object({ localPart: z.string().trim().min(1).max(64), domainId: id });
 export const membersSchema = z.object({ members: z.array(memberSchema).max(200) });
 

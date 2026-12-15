@@ -18,6 +18,9 @@ import { accessibleMailboxes, assertMailbox, assertMessage, assertThread } from 
 import { currentUser } from '../auth/middleware';
 import { badRequest, forbidden, HttpError, notFound } from '../lib/errors';
 import { newId } from '../lib/ids';
+import { hex, randomBytes } from '../lib/crypto';
+import { signatureImagePatchSchema, signatureImageSchema } from '../../shared/schemas';
+import { signatureWithImage, type SignatureImage } from '../../shared/signature';
 import { parseJson } from '../lib/json';
 import { FOLDERS, type Folder } from '../../shared/constants';
 import {
@@ -50,6 +53,16 @@ mail.get('/mailboxes', async (c) => {
   const access = await accessibleMailboxes(c.env.DB, user);
   if (!access.length) return c.json([]);
   const ids = access.map((a) => a.mailboxId);
+  const origin = new URL(c.req.url).origin;
+  const imgRows = await all<{ mailbox_id: number; token: string; position: string; width: number; alt: string }>(
+    c.env.DB,
+    `SELECT mailbox_id, token, position, width, alt FROM signature_images WHERE mailbox_id IN (${placeholders(ids.length)})`,
+    ...ids,
+  );
+  const imgOf = (id: number): SignatureImage | null => {
+    const r = imgRows.find((x) => x.mailbox_id === id);
+    return r ? { url: `${origin}/api/assinatura/${r.token}`, position: r.position === 'above' ? 'above' : 'below', width: r.width, alt: r.alt } : null;
+  };
   const [boxes, addresses, labels, unread] = await Promise.all([
     all<{ id: number; address: string; display_name: string; kind: string; signature: string; state: number }>(
       c.env.DB,
@@ -75,7 +88,9 @@ mail.get('/mailboxes', async (c) => {
       displayName: b.display_name,
       kind: b.kind,
       canSend: access.find((a) => a.mailboxId === b.id)?.canSend ?? false,
-      signature: b.signature,
+      // O texto da assinatura já vem junto com a imagem (no lugar escolhido), pronto para o editor de mensagem.
+      signature: signatureWithImage(b.signature, imgOf(b.id)),
+      signatureImage: imgOf(b.id),
       state: b.state,
       addresses: addresses.filter((a) => a.mailbox_id === b.id).map((a) => ({ id: a.id, address: a.address, isPrimary: !!a.is_primary, displayName: a.display_name })),
       labels: labels.filter((l) => l.mailbox_id === b.id).map((l) => ({ id: l.id, name: l.name, color: l.color })),
@@ -484,6 +499,68 @@ mail.patch('/mailboxes/:id/settings', async (c) => {
     if (known.length !== input.forwardTo.length) throw badRequest('Os endereços de encaminhamento precisam ser adicionados e verificados antes por um administrador (Administração > Configurações > Encaminhamento).');
   }
   await updateMailbox(c.env.DB, mailboxId, { ...input, forwardTo: input.forwardTo?.map((a) => a.toLowerCase()) });
+  await run(c.env.DB, 'UPDATE mailboxes SET state = state + 1 WHERE id = ?', mailboxId);
+  return c.json({ ok: true });
+});
+
+// Imagem da assinatura ----------------------------------------------------------------------
+
+const MAX_ASSINATURA = 200_000;
+
+function imagemValida(mime: string, bytes: Uint8Array): boolean {
+  if (mime === 'image/png') return bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+  if (mime === 'image/jpeg') return bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  if (mime === 'image/webp') return bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[8] === 0x57 && bytes[9] === 0x45;
+  return false;
+}
+
+mail.put('/mailboxes/:id/signature-image', async (c) => {
+  const mailboxId = intParam(c, 'id');
+  await assertMailbox(c.env.DB, currentUser(c), mailboxId, true);
+  const input = await body(c, signatureImageSchema);
+  const [head, b64] = input.data.split(',');
+  const mime = /^data:(image\/(?:png|jpeg|webp));base64$/.exec(head ?? '')?.[1];
+  if (!mime || !b64) throw badRequest('A imagem precisa ser PNG, JPG ou WebP.');
+  let bytes: Uint8Array;
+  try {
+    bytes = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0));
+  } catch {
+    throw badRequest('Imagem inválida.');
+  }
+  if (bytes.length > MAX_ASSINATURA) throw badRequest('A imagem passa de 200 KB. Escolha uma menor.');
+  if (!imagemValida(mime, bytes)) throw badRequest('O arquivo não é uma imagem PNG, JPG ou WebP válida.');
+  await run(
+    c.env.DB,
+    `INSERT INTO signature_images (mailbox_id, token, mime, data_b64, position, width, alt, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT (mailbox_id) DO UPDATE SET token = excluded.token, mime = excluded.mime, data_b64 = excluded.data_b64, position = excluded.position, width = excluded.width, alt = excluded.alt, updated_at = excluded.updated_at`,
+    mailboxId,
+    hex(randomBytes(16)),
+    mime,
+    b64,
+    input.position,
+    input.width,
+    input.alt,
+    Date.now(),
+  );
+  await run(c.env.DB, 'UPDATE mailboxes SET state = state + 1 WHERE id = ?', mailboxId);
+  return c.json({ ok: true });
+});
+
+mail.patch('/mailboxes/:id/signature-image', async (c) => {
+  const mailboxId = intParam(c, 'id');
+  await assertMailbox(c.env.DB, currentUser(c), mailboxId, true);
+  const input = await body(c, signatureImagePatchSchema);
+  const row = await first<{ position: string; width: number; alt: string }>(c.env.DB, 'SELECT position, width, alt FROM signature_images WHERE mailbox_id = ?', mailboxId);
+  if (!row) throw notFound('Esta caixa não tem imagem de assinatura.');
+  await run(c.env.DB, 'UPDATE signature_images SET position = ?, width = ?, alt = ?, updated_at = ? WHERE mailbox_id = ?', input.position ?? row.position, input.width ?? row.width, input.alt ?? row.alt, Date.now(), mailboxId);
+  await run(c.env.DB, 'UPDATE mailboxes SET state = state + 1 WHERE id = ?', mailboxId);
+  return c.json({ ok: true });
+});
+
+mail.delete('/mailboxes/:id/signature-image', async (c) => {
+  const mailboxId = intParam(c, 'id');
+  await assertMailbox(c.env.DB, currentUser(c), mailboxId, true);
+  await run(c.env.DB, 'DELETE FROM signature_images WHERE mailbox_id = ?', mailboxId);
   await run(c.env.DB, 'UPDATE mailboxes SET state = state + 1 WHERE id = ?', mailboxId);
   return c.json({ ok: true });
 });

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
 import { zipSync } from 'fflate';
@@ -6,6 +6,7 @@ import { CalendarClock, Download, FileUp, Funnel, PenLine, Plus, Tag, Trash, For
 import { del, get, patch, post, put, api, errorText } from '../../lib/api';
 import { useAction, useInvalidate } from '../../lib/hooks';
 import { cleanSignature } from '../../lib/sanitize';
+import { signatureWithImage } from '../../../shared/signature';
 import { cn, downloadBlob } from '../../lib/utils';
 import { LABEL_COLORS } from '../../../shared/constants';
 import type { Label, Mailbox } from '../../lib/types';
@@ -117,11 +118,154 @@ function Signature({ box }: { box: Mailbox }) {
         )}
         <div className="flex justify-end">
           <Button variant="primary" disabled={!box.canSend} loading={busy === 'sig'} onClick={() => save('sig', { displayName: s.displayName, signature: cleanSignature(s.signature) }, 'Salvo')}>
-            Salvar
+            Salvar nome e texto
           </Button>
         </div>
       </div>
+      <SignatureImageEditor box={box} text={s.signature} displayName={s.displayName} />
     </Card>
+  );
+}
+
+// Reduz a imagem escolhida para caber na assinatura (até 600 px de largura e uns 200 KB): PNG se couber (logos com fundo transparente), senão JPG.
+async function prepararImagem(file: File): Promise<string> {
+  if (!/^image\/(png|jpeg|webp)$/.test(file.type)) throw new Error('Escolha uma imagem PNG, JPG ou WebP.');
+  const bmp = await createImageBitmap(file);
+  const limite = 270_000; // base64 de ~200 KB
+  for (let largura = Math.min(600, bmp.width); largura >= 160; largura = Math.round(largura * 0.8)) {
+    const c = document.createElement('canvas');
+    c.width = largura;
+    c.height = Math.round((bmp.height * largura) / bmp.width);
+    const ctx = c.getContext('2d')!;
+    if (file.type !== 'image/jpeg') {
+      ctx.drawImage(bmp, 0, 0, c.width, c.height);
+      const png = c.toDataURL('image/png');
+      if (png.length <= limite) return png;
+    }
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(bmp, 0, 0, c.width, c.height);
+    for (let q = 0.9; q >= 0.5; q -= 0.1) {
+      const jpg = c.toDataURL('image/jpeg', q);
+      if (jpg.length <= limite) return jpg;
+    }
+  }
+  throw new Error('Não consegui reduzir a imagem o bastante. Escolha uma mais simples.');
+}
+
+// Imagem da assinatura: escolher o arquivo, posição, tamanho e texto alternativo, e uma simulação de como o e-mail chega para quem recebe.
+function SignatureImageEditor({ box, text, displayName }: { box: Mailbox; text: string; displayName: string }) {
+  const atual = box.signatureImage ?? null;
+  const [novo, setNovo] = useState<string | null>(null); // imagem escolhida e ainda não enviada
+  const [remover, setRemover] = useState(false);
+  const [position, setPosition] = useState<'above' | 'below'>(atual?.position ?? 'below');
+  const [width, setWidth] = useState(atual?.width ?? 300);
+  const [alt, setAlt] = useState(atual?.alt ?? '');
+  const [bloqueada, setBloqueada] = useState(false);
+  const [erro, setErro] = useState('');
+  const arquivo = useRef<HTMLInputElement>(null);
+  const { run, busy } = useAction();
+  const invalidate = useInvalidate();
+  const url = remover ? null : (novo ?? atual?.url ?? null);
+  const mudou = novo !== null || remover || (atual !== null && (position !== atual.position || width !== atual.width || alt !== atual.alt));
+
+  const escolher = async (file: File | undefined) => {
+    if (!file) return;
+    setErro('');
+    try {
+      setNovo(await prepararImagem(file));
+      setRemover(false);
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : 'Não foi possível usar esta imagem.');
+    }
+  };
+  const salvar = () =>
+    run(
+      'sigimg',
+      async () => {
+        if (remover) await del(`/mailboxes/${box.id}/signature-image`);
+        else if (novo) await put(`/mailboxes/${box.id}/signature-image`, { data: novo, position, width, alt });
+        else await patch(`/mailboxes/${box.id}/signature-image`, { position, width, alt });
+        setNovo(null);
+        setRemover(false);
+        await invalidate(['mailboxes'], ['box-settings', box.id]);
+      },
+      'Imagem da assinatura salva',
+    );
+
+  // Simulação: o mesmo HTML que o e-mail vai montar, num cartão que imita uma mensagem recebida.
+  const textoLimpo = cleanSignature(text);
+  const blocoImagem = !url
+    ? null
+    : bloqueada
+      ? `<p><span style="display:inline-block;border:1px dashed #9aa4b2;padding:10px 14px;color:#6b7684;font-size:12px">${(alt || 'Imagem bloqueada').replace(/</g, '&lt;')}</span></p>`
+      : null;
+  const html = bloqueada
+    ? position === 'above'
+      ? `${blocoImagem ?? ''}${textoLimpo}`
+      : `${textoLimpo}${blocoImagem ?? ''}`
+    : cleanSignature(signatureWithImage(textoLimpo, url ? { url, position, width, alt } : null));
+  const nomeRemetente = displayName || box.displayName || box.address;
+
+  return (
+    <div className="space-y-4 border-t border-border p-5">
+      <div>
+        <h4 className="text-[14px] font-bold">Imagem da assinatura</h4>
+        <p className="text-[12.5px] text-muted">Logo, assinatura escaneada ou cartão de visita. Até 600 px de largura e uns 200 KB; o e-mail reduz sozinho. Quem receber vê a imagem por um link público (se o programa de e-mail dele deixar carregar imagens).</p>
+      </div>
+      <div className="flex flex-wrap items-center gap-2.5">
+        <Button variant="secondary" disabled={!box.canSend} onClick={() => arquivo.current?.click()}>
+          <FileUp className="h-4 w-4" /> {url ? 'Trocar a imagem' : 'Escolher a imagem'}
+        </Button>
+        {url && (
+          <Button variant="ghost" disabled={!box.canSend} onClick={() => { setRemover(true); setNovo(null); }}>
+            <Trash className="h-4 w-4" /> Remover
+          </Button>
+        )}
+        <input ref={arquivo} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => { void escolher(e.target.files?.[0]); e.target.value = ''; }} />
+        {erro && <span role="alert" className="text-[13px] font-bold text-danger">{erro}</span>}
+      </div>
+      {url && (
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Field label="Posição">
+            <Select value={position} onChange={(e) => setPosition(e.target.value as 'above' | 'below')} disabled={!box.canSend}>
+              <option value="below">Abaixo do texto</option>
+              <option value="above">Acima do texto</option>
+            </Select>
+          </Field>
+          <Field label={`Largura: ${width} px`}>
+            <input type="range" min={80} max={600} step={10} value={width} onChange={(e) => setWidth(Number(e.target.value))} disabled={!box.canSend} className="h-10 w-full" aria-label="Largura da imagem" />
+          </Field>
+          <Field label="Texto alternativo" hint="Aparece quando a imagem é bloqueada.">
+            <Input value={alt} maxLength={160} onChange={(e) => setAlt(e.target.value)} placeholder="Ex.: Dr. José Vinícius, OAB/DF 69.309" disabled={!box.canSend} />
+          </Field>
+        </div>
+      )}
+      <div>
+        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="text-[12.5px] font-bold">Simulação: como vai aparecer no e-mail de quem recebe</div>
+          <div role="group" aria-label="Imagens no programa de e-mail" className="flex gap-1.5">
+            <button type="button" aria-pressed={!bloqueada} onClick={() => setBloqueada(false)} className={cn('min-h-[34px] rounded-full border-2 px-3 text-[12.5px] font-bold', !bloqueada ? 'border-primary bg-primary-soft' : 'border-border')}>Imagens liberadas</button>
+            <button type="button" aria-pressed={bloqueada} onClick={() => setBloqueada(true)} className={cn('min-h-[34px] rounded-full border-2 px-3 text-[12.5px] font-bold', bloqueada ? 'border-primary bg-primary-soft' : 'border-border')}>Imagens bloqueadas</button>
+          </div>
+        </div>
+        {/* Cartão sempre claro e com texto escuro, como a maioria dos programas de e-mail mostra a mensagem. */}
+        <div className="rounded-xl border border-border bg-white p-4 text-[13.5px] text-[#1f2a37] shadow-card">
+          <div className="mb-3 border-b border-[#e5e7eb] pb-2 text-[12.5px] text-[#54606f]">
+            <div><b className="text-[#1f2a37]">De:</b> {nomeRemetente} &lt;{box.address}&gt;</div>
+            <div><b className="text-[#1f2a37]">Para:</b> cliente@exemplo.com.br</div>
+            <div><b className="text-[#1f2a37]">Assunto:</b> Exemplo de mensagem</div>
+          </div>
+          <p>Prezado(a),</p>
+          <p className="mt-2">Segue a resposta que combinamos. Fico à disposição para qualquer dúvida.</p>
+          <p className="mt-2">Atenciosamente,</p>
+          <div className="mt-2 border-t border-[#e5e7eb] pt-2" dangerouslySetInnerHTML={{ __html: html || '<span style="color:#9aa4b2">(sem assinatura)</span>' }} />
+        </div>
+      </div>
+      <div className="flex justify-end gap-2.5">
+        <Button variant="primary" disabled={!box.canSend || !mudou} loading={busy === 'sigimg'} onClick={salvar}>Salvar imagem</Button>
+      </div>
+    </div>
   );
 }
 

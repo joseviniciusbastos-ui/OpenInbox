@@ -40,6 +40,7 @@ export interface Mailbox {
   kind: 'personal' | 'shared';
   canSend: boolean;
   signature: string;
+  signatureImage?: { url: string; position: 'above' | 'below'; width: number; alt: string } | null;
   state: number;
   addresses: { id: number; address: string; isPrimary: boolean; displayName: string | null }[];
   labels: Label[];

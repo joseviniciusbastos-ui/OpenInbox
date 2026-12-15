@@ -44,3 +44,20 @@ export function isSafeSignatureUrl(attr: 'href' | 'src', url: string): boolean {
   const u = url.replace(/[\u0000- ]/g, '');
   return attr === 'href' ? /^(https?:|mailto:|tel:)/i.test(u) : /^(https?:|data:image\/(png|gif|jpe?g|webp);)/i.test(u);
 }
+
+// Imagem da assinatura (uma por caixa): link público, posição em relação ao texto, largura e texto alternativo.
+export interface SignatureImage {
+  url: string;
+  position: 'above' | 'below';
+  width: number;
+  alt: string;
+}
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+// Junta o texto da assinatura com a imagem, na posição escolhida. Usado pelo servidor (assinatura da caixa) e pela simulação da tela.
+export function signatureWithImage(text: string, img: SignatureImage | null | undefined): string {
+  if (!img) return text;
+  const tag = `<p><img src="${esc(img.url)}" alt="${esc(img.alt)}" width="${Math.round(img.width)}" style="max-width:100%;height:auto;border:0"></p>`;
+  return img.position === 'above' ? `${tag}${text}` : `${text}${tag}`;
+}
