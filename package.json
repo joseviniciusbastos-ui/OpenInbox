@@ -1,6 +1,6 @@
 {
   "name": "openinbox",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "type": "module",
   "description": "Free, self-hosted email for your own domains, running entirely in your free Cloudflare account.",

@@ -129,7 +129,17 @@ function Signature({ box }: { box: Mailbox }) {
 
 // Reduz a imagem escolhida para caber na assinatura (até 600 px de largura e uns 200 KB): PNG se couber (logos com fundo transparente), senão JPG.
 async function prepararImagem(file: File): Promise<string> {
-  if (!/^image\/(png|jpeg|webp)$/.test(file.type)) throw new Error('Escolha uma imagem PNG, JPG ou WebP.');
+  if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type)) throw new Error('Escolha uma imagem PNG, JPG, WebP ou GIF.');
+  if (file.type === 'image/gif') {
+    // GIF animado não pode ser reduzido aqui sem perder o movimento: vai como está, se couber.
+    if (file.size > 200_000) throw new Error('O GIF passa de 200 KB. Reduza o tamanho ou o número de quadros e tente de novo.');
+    return await new Promise<string>((ok, no) => {
+      const r = new FileReader();
+      r.onload = () => ok(String(r.result));
+      r.onerror = () => no(new Error('Não foi possível ler o GIF.'));
+      r.readAsDataURL(file);
+    });
+  }
   const bmp = await createImageBitmap(file);
   const limite = 270_000; // base64 de ~200 KB
   for (let largura = Math.min(600, bmp.width); largura >= 160; largura = Math.round(largura * 0.8)) {
@@ -211,7 +221,7 @@ function SignatureImageEditor({ box, text, displayName }: { box: Mailbox; text: 
     <div className="space-y-4 border-t border-border p-5">
       <div>
         <h4 className="text-[14px] font-bold">Imagem da assinatura</h4>
-        <p className="text-[12.5px] text-muted">Logo, assinatura escaneada ou cartão de visita. Até 600 px de largura e uns 200 KB; o e-mail reduz sozinho. Quem receber vê a imagem por um link público (se o programa de e-mail dele deixar carregar imagens).</p>
+        <p className="text-[12.5px] text-muted">Logo, assinatura escaneada, cartão de visita ou um GIF animado. Até 600 px de largura e 200 KB; PNG e JPG o e-mail reduz sozinho, GIF precisa já estar pequeno. Quem receber vê a imagem por um link público (se o programa de e-mail dele deixar carregar imagens).</p>
       </div>
       <div className="flex flex-wrap items-center gap-2.5">
         <Button variant="secondary" disabled={!box.canSend} onClick={() => arquivo.current?.click()}>
@@ -222,7 +232,7 @@ function SignatureImageEditor({ box, text, displayName }: { box: Mailbox; text: 
             <Trash className="h-4 w-4" /> Remover
           </Button>
         )}
-        <input ref={arquivo} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => { void escolher(e.target.files?.[0]); e.target.value = ''; }} />
+        <input ref={arquivo} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden" onChange={(e) => { void escolher(e.target.files?.[0]); e.target.value = ''; }} />
         {erro && <span role="alert" className="text-[13px] font-bold text-danger">{erro}</span>}
       </div>
       {url && (

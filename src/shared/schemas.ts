@@ -84,7 +84,7 @@ export const updateMailboxSchema = z.object({
 });
 
 export const signatureImageSchema = z.object({
-  data: z.string().max(300_000).regex(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/, 'A imagem precisa ser PNG, JPG ou WebP.'),
+  data: z.string().max(300_000).regex(/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/, 'A imagem precisa ser PNG, JPG, WebP ou GIF.'),
   position: z.enum(['above', 'below']).default('below'),
   width: z.number().int().min(60).max(600).default(300),
   alt: z.string().trim().max(160).default(''),

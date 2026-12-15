@@ -510,6 +510,7 @@ const MAX_ASSINATURA = 200_000;
 function imagemValida(mime: string, bytes: Uint8Array): boolean {
   if (mime === 'image/png') return bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
   if (mime === 'image/jpeg') return bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  if (mime === 'image/gif') return bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x38;
   if (mime === 'image/webp') return bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[8] === 0x57 && bytes[9] === 0x45;
   return false;
 }
@@ -519,8 +520,8 @@ mail.put('/mailboxes/:id/signature-image', async (c) => {
   await assertMailbox(c.env.DB, currentUser(c), mailboxId, true);
   const input = await body(c, signatureImageSchema);
   const [head, b64] = input.data.split(',');
-  const mime = /^data:(image\/(?:png|jpeg|webp));base64$/.exec(head ?? '')?.[1];
-  if (!mime || !b64) throw badRequest('A imagem precisa ser PNG, JPG ou WebP.');
+  const mime = /^data:(image\/(?:png|jpeg|webp|gif));base64$/.exec(head ?? '')?.[1];
+  if (!mime || !b64) throw badRequest('A imagem precisa ser PNG, JPG, WebP ou GIF.');
   let bytes: Uint8Array;
   try {
     bytes = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0));
@@ -528,7 +529,7 @@ mail.put('/mailboxes/:id/signature-image', async (c) => {
     throw badRequest('Imagem inválida.');
   }
   if (bytes.length > MAX_ASSINATURA) throw badRequest('A imagem passa de 200 KB. Escolha uma menor.');
-  if (!imagemValida(mime, bytes)) throw badRequest('O arquivo não é uma imagem PNG, JPG ou WebP válida.');
+  if (!imagemValida(mime, bytes)) throw badRequest('O arquivo não é uma imagem PNG, JPG, WebP ou GIF válida.');
   await run(
     c.env.DB,
     `INSERT INTO signature_images (mailbox_id, token, mime, data_b64, position, width, alt, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)

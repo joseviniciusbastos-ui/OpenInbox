@@ -34,6 +34,14 @@ describe('imagem da assinatura', () => {
     expect((await SELF.fetch(`https://example.com${url.pathname}`)).status).toBe(404);
   });
 
+  it('aceita GIF (assinatura animada)', async () => {
+    const gif = 'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; // GIF 1x1
+    expect(await admin.status('PUT', `/api/mailboxes/${boxId}/signature-image`, { data: `data:image/gif;base64,${gif}`, width: 400 })).toBe(200);
+    const caixa = (await admin.get('/api/mailboxes')).find((b: { id: number }) => b.id === boxId);
+    const r = await SELF.fetch(`https://example.com${new URL(caixa.signatureImage.url).pathname}`);
+    expect(r.headers.get('content-type')).toBe('image/gif');
+  });
+
   it('recusa arquivo que não é imagem de verdade e código inventado', async () => {
     const falso = btoa('isto nao e uma imagem');
     expect(await admin.status('PUT', `/api/mailboxes/${boxId}/signature-image`, { data: `data:image/png;base64,${falso}` })).toBe(400);

@@ -3,6 +3,9 @@
 Regra: número novo a cada publicação. Mudança que acrescenta recurso sobe o do meio (1.1.0 → 1.2.0); correção sobe o último (1.1.0 → 1.1.1).
 A versão aparece no rodapé da barra lateral do e-mail e na tela de Administração. Ao publicar, atualize `package.json` e este arquivo.
 
+## 1.4.0 — 15/12/2026
+- A imagem da assinatura aceita GIF animado (até 200 KB; o GIF não é reduzido, vai como está).
+
 ## 1.3.0 — 15/12/2026
 - Imagem na assinatura: escolher o arquivo (PNG, JPG ou WebP), posição acima ou abaixo do texto, largura e texto alternativo. O e-mail reduz a imagem sozinho (até 600 px e uns 200 KB).
 - A imagem fica no banco do próprio e-mail e é servida num link público com código aleatório; entra sozinha nas mensagens novas e nas respostas.
