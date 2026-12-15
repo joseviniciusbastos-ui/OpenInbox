@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { Command, Inbox, Keyboard, LayoutGrid, LogOut, Monitor, Moon, Settings, Sun, UserRound } from 'lucide-react';
+import { Command, Inbox, Keyboard, LayoutGrid, LogOut, Monitor, Moon, Palette, Settings, Sun, UserRound } from 'lucide-react';
 import { useSession } from '../../lib/session';
 import { errorText, post } from '../../lib/api';
 import type { Session } from '../../lib/types';
@@ -120,6 +120,9 @@ export function AppShell() {
           <MenuItem icon={<Settings />} onClick={() => navigate('/settings/signature')}>
             Configurações do e-mail
           </MenuItem>
+          <MenuItem icon={<Palette />} onClick={() => navigate('/settings/appearance')}>
+            Aparência
+          </MenuItem>
           <MenuItem icon={<Keyboard />} onClick={() => setHelp(true)} hint={<Kbd>?</Kbd>}>
             Atalhos de teclado
           </MenuItem>
@@ -134,7 +137,6 @@ export function AppShell() {
           <MenuItem icon={<LogOut />} onClick={signOut}>
             Sair
           </MenuItem>
-          <div className="px-2 pt-1.5 pb-1 text-[11px] text-faint">Sirius E-mail {session?.version}</div>
         </Menu>
       </header>
       <main className="min-h-0 flex-1">

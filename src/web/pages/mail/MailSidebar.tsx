@@ -209,6 +209,7 @@ export function MailSidebar({
         <NavLink to="/settings" onClick={onNavigate} className="flex h-8 items-center gap-2.5 rounded-md px-2 text-[13px] text-muted hover:bg-surface-2 hover:text-fg">
           <Settings className="h-[15px] w-[15px] text-faint" /> Configurações
         </NavLink>
+        {session?.version && <div className="px-2 pt-1 text-[11px] text-faint">Sirius E-mail v{session.version}</div>}
       </div>
       <div className="flex items-center gap-2.5 border-t border-border px-3 pt-2.5 pb-[max(env(safe-area-inset-bottom),12px)] md:hidden">
         <Avatar name={user?.name ?? ''} address={user?.email ?? ''} size={32} />
